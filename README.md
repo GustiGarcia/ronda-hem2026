@@ -72,4 +72,4 @@ Desarrollado durante la Hackathon EduTech Mendoza 2026, organizada por el IES 9-
 - Matías Amat Sánchez — Facilitador, meta
 - Guillermo Juliá — Desarrollador, problemática
 - Gustavo Alejandro García — Programador, diseño
-- 
+  
