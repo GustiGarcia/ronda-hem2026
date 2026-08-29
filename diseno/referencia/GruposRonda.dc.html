@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-1fe8c89e-90a6-40c5-89e8-b0b37bd769f8/styles.css">
+<script src="_ds/modernist-1fe8c89e-90a6-40c5-89e8-b0b37bd769f8/_ds_bundle.js"></script>
+</helmet>
+<div style="position:relative;width:390px;height:800px;display:flex;flex-direction:column;background:var(--color-bg);border:2px solid var(--color-text);overflow:hidden;font-family:var(--font-body);color:var(--color-text)">
+
+  <div style="flex:none;border-bottom:2px solid var(--color-text);background:var(--color-bg);padding:12px 16px 0">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <span style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--color-neutral-700)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M20 12H5l5-5M5 12l5 5"></path></svg>
+        Hilo de la cátedra
+      </span>
+      <span style="display:flex;align-items:center;gap:6px;font-family:var(--font-heading);font-weight:800;font-size:14px;letter-spacing:-.02em">
+        <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="var(--color-accent)" stroke-width="2.4" stroke-dasharray="30 9" transform="rotate(-58 8 8)"></circle></svg>
+        Red Ronda
+      </span>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px">
+      <h1 style="font-family:var(--font-heading);font-weight:800;font-size:27px;line-height:1.05;letter-spacing:-.02em;margin:0">Armar grupos</h1>
+      <span style="font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--color-accent-700);border:1px solid var(--color-accent-300);padding:2px 6px">Solo docentes</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--color-neutral-700);margin-top:4px">Programación · 6° 3ª · 24 integrantes</div>
+    <div style="display:flex;gap:0;margin-top:14px">
+      <button type="button" onClick="{{ verAzar }}" style="{{ tabAzar }}">Al azar</button>
+      <button type="button" onClick="{{ verDedo }}" style="{{ tabDedo }}">Personalizado</button>
+    </div>
+  </div>
+
+  <div style="flex:none;background:var(--color-surface);border-bottom:1px solid var(--color-divider);padding:12px 16px 14px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+      <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700)">Integrantes por grupo</span>
+      <span style="font-size:12px;font-family:var(--font-heading);font-weight:800">{{ reparto }}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px">
+      <sc-for list="{{ tamanios }}" as="t" hint-placeholder-count="4">
+        <button type="button" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.n }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hayResto }}" hint-placeholder-val="{{ false }}">
+      <div style="font-size:11.5px;color:var(--color-neutral-700);margin-top:9px;line-height:1.4">{{ notaResto }}</div>
+    </sc-if>
+  </div>
+
+  <div style="flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 18px">
+
+    <sc-if value="{{ modoAzar }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:13px 0 4px">
+        <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700)">{{ sorteoLabel }}</span>
+        <button type="button" onClick="{{ sortear }}" style="display:flex;align-items:center;gap:7px;cursor:pointer;background:transparent;border:0;border-radius:0;padding:6px 0;font-family:var(--font-body);font-size:12.5px;color:var(--color-accent-700)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 5v6h6M20 19v-6h-6"></path><path d="M19 9a7 7 0 0 0-13-2M5 15a7 7 0 0 0 13 2"></path></svg>
+          Volver a sortear
+        </button>
+      </div>
+      <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="6">
+        <div style="border:1px solid var(--color-divider);background:var(--color-surface);padding:11px 13px 12px;margin-top:8px">
+          <div style="display:flex;align-items:baseline;gap:9px;border-bottom:1px solid var(--color-divider);padding-bottom:8px">
+            <span style="font-family:var(--font-heading);font-weight:800;font-size:13.5px">Grupo {{ g.n }}</span>
+            <span style="font-size:11px;color:var(--color-neutral-600);margin-left:auto">{{ g.cuenta }}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:9px">
+            <sc-for list="{{ g.members }}" as="m" hint-placeholder-count="4">
+              <span style="font-size:13px;line-height:1.35">{{ m.name }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ modoDedo }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:13px 0 4px;display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+        <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700)">Sin asignar · {{ pendientes }}</span>
+        <button type="button" onClick="{{ vaciar }}" style="cursor:pointer;background:transparent;border:0;border-radius:0;padding:6px 0;font-family:var(--font-body);font-size:12.5px;color:var(--color-neutral-700)">Vaciar todo</button>
+      </div>
+      <sc-if value="{{ hayPool }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+          <sc-for list="{{ pool }}" as="p" hint-placeholder-count="8">
+            <button type="button" onClick="{{ p.add }}" style="display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;text-align:left;padding:6px 9px;border:1px solid var(--color-divider);background:var(--color-bg);border-radius:0;font-family:var(--font-body);font-size:12.5px;color:var(--color-text);line-height:1.25">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2.6" stroke-linecap="square" style="flex:none" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              {{ p.name }}
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ poolVacio }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid var(--color-divider);background:var(--color-surface);padding:12px 13px;font-size:12.5px;line-height:1.45;color:var(--color-neutral-700);margin-bottom:6px">Todo el curso quedó asignado. Tocá un nombre para sacarlo del grupo.</div>
+      </sc-if>
+      <sc-for list="{{ grupos }}" as="g" hint-placeholder-count="6">
+        <div style="{{ g.cardStyle }}">
+          <button type="button" onClick="{{ g.activar }}" style="{{ g.headStyle }}">
+            <span style="font-family:var(--font-heading);font-weight:800;font-size:13.5px">Grupo {{ g.n }}</span>
+            <span style="font-size:11px;color:var(--color-neutral-600)">{{ g.cuenta }}</span>
+            <span style="{{ g.badgeStyle }}">{{ g.badge }}</span>
+          </button>
+          <sc-if value="{{ g.tiene }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 11px 11px">
+              <sc-for list="{{ g.members }}" as="m" hint-placeholder-count="3">
+                <button type="button" onClick="{{ m.remove }}" style="display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;text-align:left;padding:6px 8px;border:1px solid var(--color-divider);background:var(--color-bg);border-radius:0;font-family:var(--font-body);font-size:12.5px;color:var(--color-text);line-height:1.25">
+                  <span style="flex:1;min-width:0">{{ m.name }}</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--color-neutral-600)" stroke-width="2.6" stroke-linecap="square" style="flex:none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ g.vacio }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:10px 11px 12px;font-size:12px;color:var(--color-neutral-600)">{{ g.vacioTexto }}</div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ sinPublicar }}" hint-placeholder-val="{{ true }}">
+    <div style="flex:none;border-top:2px solid var(--color-text);background:var(--color-surface);padding:11px 12px 14px">
+      <div style="display:flex;gap:8px">
+        <sc-if value="{{ modoAzar }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="btn btn-secondary" style="flex:none;width:44px;height:44px;padding:0;justify-content:center;background:var(--color-bg)" onClick="{{ sortear }}" title="Volver a sortear">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 5v6h6M20 19v-6h-6"></path><path d="M19 9a7 7 0 0 0-13-2M5 15a7 7 0 0 0 13 2"></path></svg>
+          </button>
+        </sc-if>
+        <button type="button" class="btn btn-primary" style="{{ publicarStyle }}" onClick="{{ publicar }}">{{ publicarTexto }}</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--color-neutral-700);margin-top:8px;line-height:1.4">{{ pie }}</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ publicado }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:none;border-top:2px solid var(--color-text);background:var(--color-accent-100);padding:12px 14px 14px;display:flex;align-items:center;gap:11px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-700)" stroke-width="2.4" stroke-linecap="square" style="flex:none" aria-hidden="true"><path d="M4 13l5 5L20 6"></path></svg>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:var(--font-heading);font-weight:800;font-size:13px">Grupos publicados en el hilo</div>
+        <div style="font-size:11.5px;color:var(--color-neutral-700);margin-top:2px">{{ publicadoHora }}</div>
+      </div>
+      <button type="button" onClick="{{ deshacer }}" style="flex:none;min-height:44px;padding:0 12px;cursor:pointer;background:transparent;border:1px solid var(--color-text);border-radius:0;font-family:var(--font-heading);font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text)">Deshacer</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:800},&quot;modoInicial&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;azar&quot;,&quot;dedo&quot;],&quot;default&quot;:&quot;azar&quot;,&quot;tsType&quot;:&quot;'azar' | 'dedo'&quot;}}">
+const ROSTER = ['Camila Ojeda','Lucía Ibarra','Bautista Ferreyra','Tomás Quiroga','Morena Alcaraz','Thiago Beltrán','Valentina Rocca','Máximo Pizarro','Julieta Sosa','Benjamín Cabrera','Delfina Godoy','Lautaro Vera','Mateo Funes','Guadalupe Ruiz','Facundo Molina','Renata Salvatierra','Iván Colombo','Milagros Páez','Santino Bustos','Abril Navarro','Joaquín Zapata','Catalina Ávila','Franco Maldonado','Emilia Carrizo'];
+
+function shuffle(list, seed) {
+  const a = list.slice();
+  let s = seed >>> 0;
+  const rnd = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+const cantidad = size => Math.max(1, Math.round(ROSTER.length / size));
+function repartir(orden, size) {
+  const n = cantidad(size);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push([]);
+  orden.forEach((nm, i) => out[i % n].push(nm));
+  return out;
+}
+const ORDEN0 = shuffle(ROSTER, 7);
+const PRECARGA = (() => {
+  const a = {};
+  ORDEN0.slice(0, 20).forEach((nm, i) => { a[nm] = Math.floor(i / 4); });
+  return a;
+})();
+const hora = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+class Component extends DCLogic {
+  state = {
+    modo: null, size: 4, sorteo: 1, hora: '10:14',
+    sets: repartir(ORDEN0, 4),
+    asignados: PRECARGA, activo: 5, publicado: null
+  };
+
+  get modo() { return this.state.modo || this.props.modoInicial || 'azar'; }
+
+  sortear(size) {
+    const s = size || this.state.size;
+    this.setState(st => ({
+      size: s, sets: repartir(shuffle(ROSTER, Date.now() & 0xffff), s),
+      sorteo: st.sorteo + 1, hora: hora(), publicado: null
+    }));
+  }
+
+  setSize(s) {
+    if (this.modo === 'azar') { this.sortear(s); return; }
+    this.setState({ size: s, asignados: {}, activo: 0, publicado: null });
+  }
+
+  asignar(name) {
+    this.setState(st => {
+      const n = cantidad(st.size);
+      let dest = st.activo;
+      const cuenta = i => Object.keys(st.asignados).filter(k => st.asignados[k] === i).length;
+      if (cuenta(dest) >= st.size) {
+        for (let k = 0; k < n; k++) { if (cuenta((dest + 1 + k) % n) < st.size) { dest = (dest + 1 + k) % n; break; } }
+      }
+      const next = { ...st.asignados, [name]: dest };
+      const lleno = Object.keys(next).filter(k => next[k] === dest).length >= st.size;
+      let activo = dest;
+      if (lleno) { for (let k = 1; k <= n; k++) { const c = (dest + k) % n; if (Object.keys(next).filter(x => next[x] === c).length < st.size) { activo = c; break; } } }
+      return { asignados: next, activo, publicado: null };
+    });
+  }
+
+  quitar(name) {
+    this.setState(st => {
+      const next = { ...st.asignados };
+      delete next[name];
+      return { asignados: next, publicado: null };
+    });
+  }
+
+  renderVals() {
+    const st = this.state;
+    const azar = this.modo === 'azar';
+    const n = cantidad(st.size);
+    const tab = on => 'cursor:pointer;border:0;border-radius:0;padding:10px 14px;min-height:44px;font-family:var(--font-heading);font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:transparent;color:' + (on ? 'var(--color-text)' : 'var(--color-neutral-600)') + ';border-bottom:3px solid ' + (on ? 'var(--color-accent)' : 'transparent');
+    const sizeBtn = on => 'cursor:pointer;min-height:44px;border-radius:0;font-family:var(--font-heading);font-weight:800;font-size:15px;border:1px solid ' + (on ? 'var(--color-text)' : 'var(--color-divider)') + ';background:' + (on ? 'var(--color-text)' : 'var(--color-bg)') + ';color:' + (on ? 'var(--color-bg)' : 'var(--color-text)');
+
+    let grupos;
+    if (azar) {
+      grupos = st.sets.map((ms, i) => ({
+        n: i + 1, cuenta: ms.length + ' integrantes',
+        members: ms.map(name => ({ name })),
+        cardStyle: '', headStyle: '', badgeStyle: 'display:none', badge: '',
+        tiene: true, vacio: false, vacioTexto: '', activar: () => {}
+      }));
+    } else {
+      grupos = [];
+      for (let i = 0; i < n; i++) {
+        const ms = Object.keys(st.asignados).filter(k => st.asignados[k] === i);
+        const act = st.activo === i;
+        const lleno = ms.length >= st.size;
+        grupos.push({
+          n: i + 1, cuenta: ms.length + ' de ' + st.size,
+          members: ms.map(name => ({ name, remove: () => this.quitar(name) })),
+          cardStyle: 'border:1px solid ' + (act ? 'var(--color-accent)' : 'var(--color-divider)') + ';box-shadow:' + (act ? 'inset 0 0 0 1px var(--color-accent)' : 'none') + ';background:var(--color-surface);margin-top:8px',
+          headStyle: 'width:100%;display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;text-align:left;padding:8px 11px;background:transparent;border:0;border-bottom:1px solid var(--color-divider);border-radius:0;font-family:var(--font-body);color:var(--color-text)',
+          badgeStyle: 'margin-left:auto;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;font-family:var(--font-heading);font-weight:800;padding:3px 7px;' + (act ? 'background:var(--color-accent);color:var(--color-bg)' : lleno ? 'color:var(--color-neutral-600);border:1px solid var(--color-divider)' : 'color:transparent'),
+          badge: act ? 'Agregando acá' : lleno ? 'Completo' : '·',
+          tiene: ms.length > 0, vacio: ms.length === 0,
+          vacioTexto: act ? 'Tocá un nombre de arriba para sumarlo.' : 'Sin integrantes.',
+          activar: () => this.setState({ activo: i })
+        });
+      }
+    }
+
+    const pendientes = ROSTER.filter(nm => st.asignados[nm] === undefined);
+    const tamanos = {};
+    for (let i = 0; i < n; i++) { const c = Math.floor(ROSTER.length / n) + (i < ROSTER.length % n ? 1 : 0); tamanos[c] = (tamanos[c] || 0) + 1; }
+    const claves = Object.keys(tamanos).map(Number).sort((a, b) => b - a);
+    const enLetras = { 1: 'uno', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 8: 'ocho' };
+    const notaResto = claves.length < 2 ? '' : 'No entra parejo: ' + claves.map(c => (tamanos[c] === 1 ? 'un grupo de ' + c : enLetras[tamanos[c]] + ' grupos de ' + c)).join(' y ') + '.';
+
+    return {
+      modoAzar: azar, modoDedo: !azar,
+      tabAzar: tab(azar), tabDedo: tab(!azar),
+      verAzar: () => this.setState({ modo: 'azar', publicado: null }),
+      verDedo: () => this.setState({ modo: 'dedo', publicado: null }),
+      reparto: n + ' grupos de ' + st.size,
+      tamanios: [2, 3, 4, 5].map(x => ({ n: x, style: sizeBtn(st.size === x), pick: () => this.setSize(x) })),
+      hayResto: notaResto !== '',
+      notaResto: notaResto,
+      sorteoLabel: 'Sorteo ' + st.sorteo + ' · ' + st.hora,
+      sortear: () => this.sortear(),
+      grupos,
+      pool: pendientes.map(name => ({ name, add: () => this.asignar(name) })),
+      pendientes: pendientes.length,
+      hayPool: pendientes.length > 0, poolVacio: pendientes.length === 0,
+      vaciar: () => this.setState({ asignados: {}, activo: 0, publicado: null }),
+      publicado: !!st.publicado, sinPublicar: !st.publicado,
+      publicadoHora: 'Hoy ' + st.publicado + ' · lo ve todo el curso',
+      publicar: () => this.setState({ publicado: hora() }),
+      publicarTexto: azar || pendientes.length === 0 ? 'Publicar en el hilo' : 'Faltan ' + pendientes.length + ' por asignar',
+      publicarStyle: 'flex:1;min-height:44px;justify-content:flex-start;' + (!azar && pendientes.length > 0 ? 'opacity:.45;pointer-events:none' : ''),
+      pie: azar ? 'Se publica como mensaje del docente, con la consigna del TP 4.' : 'Podés mover a alguien tocando su nombre dentro del grupo.',
+      deshacer: () => this.setState({ publicado: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

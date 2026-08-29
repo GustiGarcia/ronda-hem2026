@@ -27,53 +27,59 @@ export default function Panel({ datos, verAlumno, irA }) {
 
   return (
     <>
-      <div className="panel p-3 mb-3">
-        <div className="fw-semibold mb-1">Interacción del curso</div>
-        <p className="dato mb-3">
-          No cuenta cuánto escribe cada uno, sino a quién le habla. Un foro donde
-          todos le escriben solo a la docente es una consigna cumplida, no un debate.
-        </p>
-        <div className="d-flex align-items-center gap-3">
-          <div className="fs-2 fw-bold" style={{ color: 'var(--teal)' }}>
-            {ratioCurso}%
+      <div className="d-flex align-items-baseline gap-2">
+        <h2 className="titular" style={{ fontSize: 27 }}>
+          Interacción del curso
+        </h2>
+        <span className="marbete">Solo docentes</span>
+      </div>
+      <p className="dato mt-2">
+        No cuenta cuánto escribe cada uno, sino a quién le habla. Un foro donde
+        todos le escriben solo a la docente es una consigna cumplida, no un debate.
+      </p>
+
+      <div className="panel p-3 d-flex align-items-center gap-3">
+        <div className="titular" style={{ fontSize: 42, color: 'var(--acento)' }}>
+          {ratioCurso}%
+        </div>
+        <div>
+          <div className="titular" style={{ fontSize: 15 }}>
+            de las intervenciones responden a un compañero
           </div>
-          <div>
-            <div className="fw-semibold">de las intervenciones responden a un compañero</div>
-            <div className="dato">
-              {totalPares} de {totalMensajes} mensajes de estudiantes
-            </div>
+          <div className="dato mt-1">
+            {totalPares} de {totalMensajes} mensajes de estudiantes
           </div>
         </div>
       </div>
 
-      <div className="panel p-3">
-        <div className="fw-semibold mb-3">Por estudiante</div>
-        {filas.map((f) => (
-          <div key={f.id} className="mb-3">
-            <div className="d-flex justify-content-between align-items-baseline">
-              <button
-                className="btn btn-link p-0 fw-semibold text-decoration-none"
-                onClick={() => {
-                  verAlumno(f.id)
-                  irA('historial')
-                }}
-              >
-                {f.nombre}
-              </button>
-              <span className="dato">
-                {f.total} mensajes · {f.aPares} a pares · {f.alDocente} a la docente ·{' '}
-                {f.recibidas} respuestas recibidas
-              </span>
-            </div>
-            <div className="barra mt-1">
-              <span style={{ width: `${f.ratio}%` }}></span>
-            </div>
-            {f.total === 0 && (
-              <div className="dato mt-1">Sin intervenciones en esta consigna.</div>
-            )}
+      <div className="eyebrow mt-4 mb-2">Por estudiante</div>
+
+      {filas.map((f) => (
+        <div key={f.id} className="regla-fina py-3">
+          <div className="d-flex justify-content-between align-items-baseline flex-wrap gap-2">
+            <button
+              className="titular accion"
+              style={{ fontSize: 14 }}
+              onClick={() => {
+                verAlumno(f.id)
+                irA('historial')
+              }}
+            >
+              {f.nombre}
+            </button>
+            <span className="dato" style={{ fontSize: 11.5 }}>
+              {f.total} mensajes · {f.aPares} a pares · {f.alDocente} a la docente ·{' '}
+              {f.recibidas} respuestas recibidas
+            </span>
           </div>
-        ))}
-      </div>
+          <div className="barra mt-2">
+            <span style={{ width: `${f.ratio}%` }}></span>
+          </div>
+          {f.total === 0 && (
+            <div className="dato mt-2">Sin intervenciones en esta consigna.</div>
+          )}
+        </div>
+      ))}
     </>
   )
 }

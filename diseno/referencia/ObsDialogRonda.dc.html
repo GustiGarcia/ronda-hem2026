@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/modernist-1fe8c89e-90a6-40c5-89e8-b0b37bd769f8/styles.css">
+<script src="_ds/modernist-1fe8c89e-90a6-40c5-89e8-b0b37bd769f8/_ds_bundle.js"></script>
+</helmet>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;background:color-mix(in srgb, #201e1d 52%, transparent);z-index:20">
+  <div style="background:var(--color-surface);border-top:2px solid var(--color-text);padding:16px 16px 18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+        <span style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-700)">Observación de convivencia</span>
+        <span style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-neutral-600)">Solo docentes</span>
+      </div>
+      <div style="font-family:var(--font-heading);font-weight:800;font-size:19px;line-height:1.15">Registrar sobre {{ author }}</div>
+    </div>
+    <div style="border-left:2px solid var(--color-neutral-400);padding:2px 0 2px 10px;font-size:13px;line-height:1.45;color:var(--color-neutral-800)">“{{ text }}”</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700)">Tipo de registro</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <sc-for list="{{ tipos }}" as="t" hint-placeholder-count="3">
+          <button type="button" onClick="{{ t.pick }}" style="{{ t.style }}">
+            <span style="height:6px;background:{{ t.color }};display:block;margin:-10px -10px 0"></span>
+            <span style="font-family:var(--font-heading);font-weight:800;font-size:13px;line-height:1.1;margin-top:9px;display:block">{{ t.label }}</span>
+            <span style="font-size:10.5px;line-height:1.3;color:var(--color-neutral-700);display:block;margin-top:3px">{{ t.desc }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div class="field">
+      <label for="obs-nota">Nota breve — queda en el registro de convivencia del curso</label>
+      <textarea id="obs-nota" class="input" style="min-height:64px;font-size:14px" placeholder="Qué se observó y qué se acordó con el estudiante." value="{{ nota }}" onChange="{{ onNota }}"></textarea>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700)">Notificar a</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{ destinos }}" as="d" hint-placeholder-count="3">
+          <button type="button" onClick="{{ d.toggle }}" style="{{ d.style }}">{{ d.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;border-top:1px solid var(--color-divider);padding-top:12px">
+      <button type="button" class="btn btn-secondary" style="flex:1;min-height:44px;justify-content:flex-start" onClick="{{ onCancel }}">Cancelar</button>
+      <button type="button" class="btn btn-primary" style="flex:1.4;min-height:44px;justify-content:flex-start" onClick="{{ onSave }}">Registrar</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:560},&quot;author&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Morena Alcaraz&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;text&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Mensaje citado&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;tipo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;reconocimiento&quot;,&quot;atencion&quot;,&quot;falta&quot;],&quot;default&quot;:&quot;reconocimiento&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;nota&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;notify&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string[]&quot;},&quot;onPick&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(t: string) =&gt; void&quot;},&quot;onNota&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(e: any) =&gt; void&quot;},&quot;onToggle&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(d: string) =&gt; void&quot;},&quot;onCancel&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;onSave&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const sel = p.tipo;
+    const defs = [
+      { key: 'reconocimiento', label: 'Reconocimiento', desc: 'Actitud a destacar', color: '#3f7a4e' },
+      { key: 'atencion', label: 'Atención', desc: 'Llamado de atención', color: '#b07a1c' },
+      { key: 'falta', label: 'Falta', desc: 'Falta de convivencia', color: '#dd2b0f' }
+    ];
+    const box = (on, color) => `text-align:left;cursor:pointer;padding:10px;background:${on ? 'var(--color-bg)' : 'transparent'};border:1px solid ${on ? color : 'var(--color-divider)'};box-shadow:${on ? 'inset 0 0 0 1px ' + color : 'none'};border-radius:0;min-height:44px`;
+    const chip = (on) => `cursor:pointer;font-size:12px;font-family:var(--font-body);padding:8px 12px;min-height:36px;border-radius:0;border:1px solid ${on ? 'var(--color-text)' : 'var(--color-divider)'};background:${on ? 'var(--color-text)' : 'transparent'};color:${on ? 'var(--color-bg)' : 'var(--color-text)'}`;
+    const notify = p.notify || [];
+    return {
+      author: p.author, text: p.text, nota: p.nota || '',
+      onNota: p.onNota, onCancel: p.onCancel, onSave: p.onSave,
+      tipos: defs.map(d => ({ ...d, style: box(sel === d.key, d.color), pick: () => p.onPick && p.onPick(d.key) })),
+      destinos: ['Preceptoría', 'Tutoría', 'Familia'].map(label => ({
+        label, style: chip(notify.indexOf(label) >= 0), toggle: () => p.onToggle && p.onToggle(label)
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

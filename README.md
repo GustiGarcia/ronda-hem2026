@@ -1,16 +1,61 @@
-# React + Vite
+# Ronda · aula virtual
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aula virtual con el registro de convivencia integrado: lo que pasa en la sala y
+lo que pasa en el aula presencial van al mismo legajo.
 
-Currently, two official plugins are available:
+React + Vite. Bootstrap aporta la grilla y las utilidades; todo lo visual sale
+del sistema de diseño.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Sistema de diseño — Modernist
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Plano y arquitectónico, todo en Archivo, un único acento rojo sobre fondo claro,
+reglas de 2 px y **radio cero en todos lados**. Nada flota y nada se decora: la
+alineación y la fuerza de los divisores organizan la página.
 
-## Expanding the ESLint configuration
+- `src/estilos/modernist.css` — los tokens y las clases del sistema. Es la copia
+  de trabajo: todo color, tipografía, espaciado y sombra sale de sus variables
+  (`--color-*`, `--font-*`, `--space-*`, `--radius-*`, `--shadow-*`). No escribas
+  un hex ni un px que los tokens ya tengan.
+- `src/index.css` — la capa de la aplicación: alias en castellano sobre los
+  tokens, las clases propias de Ronda (`.mensaje`, `.avatar`, `.sello`,
+  `.chip`, `.tipo-registro`…) y el puente que reviste los componentes de
+  Bootstrap con el sistema.
+- `diseno/sistema/` — el sistema tal como vino, con su `readme.md`. Si cambia el
+  sistema, se retoca ahí y se vuelve a copiar a `src/estilos/`.
+- `diseno/referencia/` — las pantallas y los lienzos de los que salió esta
+  implementación (hilo, armado de grupos, diálogo de observación, logo).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Los íconos son de trazo, al modo [Lucide](https://lucide.dev), en
+`src/componentes/Iconos.jsx`.
+
+### La marca
+
+El círculo abre hacia arriba a la derecha: la ronda que deja entrar a alguien
+más. Trazo 2,4 sobre caja de 16 · apertura de 9 sobre 39 · nunca se cierra ni se
+rellena. Por debajo de 18 px va solo la marca, sin la palabra
+(`src/componentes/Marca.jsx`).
+
+## Estructura
+
+| Ruta | Qué hay |
+| --- | --- |
+| `src/App.jsx` | Estado de toda la app, las acciones y el encabezado con el cambio de rol |
+| `src/vistas/Sala.jsx` | El hilo de la cátedra y el diálogo de observación de convivencia |
+| `src/vistas/Grupos.jsx` | Armado de grupos, al azar o personalizado, y su publicación en el hilo |
+| `src/vistas/Presencial.jsx` | Registro de lo que pasa en el aula |
+| `src/vistas/Panel.jsx` | A quién le habla cada estudiante, no cuánto escribe |
+| `src/vistas/Historial.jsx` | Legajo de convivencia, con descargo y resolución |
+| `src/vistas/Cierre.jsx` | Cierre del hilo y síntesis de cada integrante |
+| `src/data/initial.json` | Los datos de ejemplo del curso |
+
+## Convivencia
+
+Tres registros, con el color del sistema: **reconocimiento** (verde),
+**atención** (amarillo) y **falta** (rojo). Dos atenciones acumuladas generan
+una falta automática. Toda falta abre un descargo del estudiante antes de que la
+docente la confirme o la deje sin efecto.

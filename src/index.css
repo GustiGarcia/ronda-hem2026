@@ -1,14 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap');
+/* Capa de aplicación de Ronda. Todo lo visual sale de los tokens del sistema
+   Modernist (src/estilos/modernist.css): plano, sin radios, reglas de 2px,
+   Archivo en todo y un único acento rojo. */
+@import './estilos/modernist.css';
 
 :root {
-  --papel: #f7f6f4;
-  --superficie: #ebe8e5;
-  --tinta: #201e1d;
-  --tinta-media: #4a4644;
-  --gris: #6b6663;
-  --borde: #c9c3bf;
-  --oscuro: #2b2927;
-  --acento: #dd2b0f;
+  /* Alias en castellano sobre los tokens del sistema. */
+  --papel: var(--color-bg);
+  --superficie: var(--color-surface);
+  --tinta: var(--color-text);
+  --tinta-media: var(--color-neutral-800);
+  --gris: var(--color-neutral-700);
+  --borde: var(--color-divider);
+  --acento: var(--color-accent);
+  --acento-hondo: var(--color-accent-700);
+
+  /* Los tres registros de convivencia. */
   --verde: #3f7a4e;
   --amarilla: #b07a1c;
   --roja: #dd2b0f;
@@ -17,42 +23,183 @@
 body {
   background: var(--papel);
   color: var(--tinta);
-  font-family: Archivo, system-ui, sans-serif;
+  font-family: var(--font-body);
+  font-size: 15px;
 }
 
-.marca { font-weight: 800; letter-spacing: -0.03em; }
+/* ── marca ─────────────────────────────────────────────────────────────── */
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ── estructura ────────────────────────────────────────────────────────── */
+
+.hoja {
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+}
+
+.regla { border-top: 2px solid var(--tinta); }
+.regla-fina { border-top: 1px solid var(--borde); }
+
+.panel {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+}
+.panel-oscuro { background: var(--tinta); color: var(--papel); }
 
 .eyebrow {
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--gris);
-  font-weight: 600;
+}
+.eyebrow-acento { color: var(--acento-hondo); }
+
+.dato { color: var(--gris); font-size: 12.5px; }
+
+.titular {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0;
 }
 
-.panel { background: #fff; border: 1px solid var(--borde); }
-.panel-oscuro { background: var(--tinta); color: var(--papel); }
-.dato { color: var(--gris); font-size: 0.875rem; }
-.regla { border-top: 3px solid var(--tinta); }
+/* Regla con rótulo al costado, para separar los días del hilo. */
+.separador-dia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0 8px;
+}
+.separador-dia > .linea {
+  flex: 1;
+  height: 1px;
+  background: var(--borde);
+}
 
-.mensaje { padding: 0.85rem 0; border-bottom: 1px solid var(--superficie); }
-.mensaje.respuesta { padding-left: 1.75rem; border-left: 2px solid var(--superficie); }
+/* ── pestañas ──────────────────────────────────────────────────────────── */
+
+.pestania {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 8px 0;
+  margin-right: 22px;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+  cursor: pointer;
+}
+.pestania:hover { color: var(--tinta); }
+.pestania.activa { color: var(--tinta); border-bottom-color: var(--acento); }
+
+/* Etiqueta de alcance: solo docentes, automática, etc. */
+.marbete {
+  font-size: 9.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--acento-hondo);
+  border: 1px solid var(--color-accent-300);
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+/* ── hilo ──────────────────────────────────────────────────────────────── */
+
+.consigna {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--borde);
+}
+.consigna > .filo {
+  flex: none;
+  width: 3px;
+  align-self: stretch;
+  background: var(--acento);
+}
+
+.mensaje {
+  display: flex;
+  gap: 11px;
+  padding: 13px 0;
+  border-bottom: 1px solid color-mix(in srgb, #201e1d 12%, transparent);
+}
+
+.avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 12px;
+  background: var(--color-neutral-300);
+  color: var(--tinta);
+}
+.avatar.docente { background: var(--acento); color: var(--papel); }
 
 .cita {
-  font-size: 0.8rem;
+  margin-top: 6px;
+  border-left: 2px solid var(--color-neutral-400);
+  padding-left: 9px;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--gris);
-  border-left: 2px solid var(--borde);
-  padding-left: 0.6rem;
-  margin-bottom: 0.35rem;
 }
+
+.cuerpo-mensaje {
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin-top: 5px;
+  text-wrap: pretty;
+}
+
+/* Cuadro de 30px dentro de un blanco táctil de 44px. */
+.boton-observar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -7px -4px -7px 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: var(--gris);
+}
+.boton-observar > span {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borde);
+}
+.boton-observar:hover > span { border-color: var(--acento); color: var(--acento); }
+
+/* ── convivencia ───────────────────────────────────────────────────────── */
 
 .sello {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.72rem;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
   font-weight: 600;
-  padding: 0.2rem 0.6rem;
+  padding: 2px 7px;
   border: 1px solid;
 }
 .sello.verde    { color: var(--verde);    border-color: var(--verde); }
@@ -60,45 +207,207 @@ body {
 .sello.roja     { color: var(--roja);     border-color: var(--roja); }
 .sello.neutro   { color: var(--gris);     border-color: var(--borde); }
 
-.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.punto { display: inline-block; width: 9px; height: 9px; }
 .punto.verde { background: var(--verde); }
 .punto.amarilla { background: var(--amarilla); }
 .punto.roja { background: var(--roja); }
 
-.accion {
-  background: none; border: 0; padding: 0;
-  font-size: 0.8rem; color: var(--gris); font-weight: 600;
+/* Marca de observación colgada bajo el mensaje. */
+.chip-observacion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 6px 9px;
+  border-left: 3px solid;
 }
-.accion:hover { color: var(--acento); }
+.chip-observacion.verde    { border-color: var(--verde);    background: color-mix(in srgb, var(--verde) 10%, transparent); }
+.chip-observacion.amarilla { border-color: var(--amarilla); background: color-mix(in srgb, var(--amarilla) 10%, transparent); }
+.chip-observacion.roja     { border-color: var(--roja);     background: var(--color-accent-100); }
 
-.btn-acento { background: var(--acento); color: #fff; border: 0; font-weight: 600; }
-.btn-acento:hover { background: #b8240c; color: #fff; }
-
-.btn-tinta { background: var(--tinta); color: var(--papel); border: 0; font-weight: 600; }
-.btn-tinta:hover { background: var(--oscuro); color: var(--papel); }
-
-.pestania {
-  background: none; border: 0; border-bottom: 3px solid transparent;
-  padding: 0.4rem 0; margin-right: 1.25rem; font-weight: 600; color: var(--gris);
+/* Tarjeta de tipo de registro del diálogo de observación. */
+.tipo-registro {
+  text-align: left;
+  cursor: pointer;
+  padding: 10px;
+  background: transparent;
+  border: 1px solid var(--borde);
+  min-height: 44px;
+  width: 100%;
 }
-.pestania.activa { color: var(--tinta); border-bottom-color: var(--acento); }
+.tipo-registro > .franja { display: block; height: 6px; margin: -10px -10px 0; }
+.tipo-registro.elegida { background: var(--papel); }
+.tipo-registro.elegida.verde    { border-color: var(--verde);    box-shadow: inset 0 0 0 1px var(--verde); }
+.tipo-registro.elegida.amarilla { border-color: var(--amarilla); box-shadow: inset 0 0 0 1px var(--amarilla); }
+.tipo-registro.elegida.roja     { border-color: var(--roja);     box-shadow: inset 0 0 0 1px var(--roja); }
 
-.barra { height: 6px; background: var(--superficie); overflow: hidden; }
+/* Chip de dos estados: destinatarios, motivos, tamaños de grupo. */
+.chip {
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  padding: 8px 12px;
+  min-height: 36px;
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--tinta);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip.activo { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+/* Celda numérica del selector de integrantes por grupo. */
+.celda-numero {
+  cursor: pointer;
+  padding: 14px 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 20px;
+  border: 1px solid var(--borde);
+  background: var(--papel);
+  color: var(--tinta);
+}
+.celda-numero.activa { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+
+/* Nombre tocable del armador de grupos. */
+.ficha-nombre {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  padding: 6px 9px;
+  border: 1px solid var(--borde);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.ficha-nombre:hover { border-color: var(--tinta); }
+
+/* ── medidas ───────────────────────────────────────────────────────────── */
+
+.barra { height: 6px; background: var(--color-neutral-300); overflow: hidden; }
 .barra > span { display: block; height: 100%; background: var(--acento); }
 
+/* ── barra fija de acción: compositor, publicación ─────────────────────── */
+
+.barra-inferior {
+  border-top: 2px solid var(--tinta);
+  background: var(--superficie);
+  padding: 10px 12px 14px;
+}
+.barra-inferior .form-control { background: var(--papel); }
+
+/* ── diálogo ───────────────────────────────────────────────────────────── */
+
 .fondo-modal {
-  position: fixed; inset: 0;
-  background: rgba(32, 30, 29, 0.55);
-  display: flex; align-items: center; justify-content: center;
-  padding: 1rem; z-index: 50;
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, #201e1d 52%, transparent);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 50;
 }
 .caja-modal {
-  background: var(--papel); max-width: 520px; width: 100%;
-  padding: 1.75rem; max-height: 90vh; overflow-y: auto;
+  background: var(--superficie);
+  border-top: 2px solid var(--tinta);
+  padding: 16px 16px 18px;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+@media (min-width: 640px) {
+  .fondo-modal { justify-content: center; align-items: center; padding: 1rem; }
+  .caja-modal { border: 2px solid var(--tinta); width: 100%; max-width: 560px; }
 }
 
-.opcion-tarjeta {
-  border: 2px solid var(--borde); background: #fff;
-  padding: 0.7rem; text-align: left; width: 100%; font-size: 0.85rem;
+/* ── puente con Bootstrap ──────────────────────────────────────────────────
+   Bootstrap aporta la grilla y las utilidades; el sistema aporta el aspecto.
+   Nada redondea y nada usa el azul de fábrica. */
+
+.btn, .form-control, .form-select, .alert, .card, .badge, .btn-group > .btn,
+.form-check-input, .list-group-item, .modal-content, .dropdown-menu {
+  border-radius: 0 !important;
 }
-.opcion-tarjeta.elegida { border-color: var(--tinta); }
+
+.form-control, .form-select {
+  min-height: 36px;
+  font-size: 14px;
+  color: var(--tinta);
+  caret-color: var(--acento);
+  background-color: var(--papel);
+  border: 1px solid var(--borde);
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--acento);
+  box-shadow: none;
+}
+.form-control::placeholder { color: var(--color-neutral-500); }
+
+.btn {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 14px;
+  border-width: 1px;
+}
+.btn:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; box-shadow: none; }
+
+.btn-acento, .btn-primary {
+  background: var(--acento); color: var(--papel); border-color: var(--acento);
+}
+.btn-acento:hover, .btn-primary:hover {
+  background: var(--color-accent-600); color: var(--papel); border-color: var(--color-accent-600);
+}
+.btn-acento:active, .btn-primary:active {
+  background: var(--acento-hondo); color: var(--papel);
+}
+.btn-acento:disabled, .btn-primary:disabled {
+  background: var(--acento); border-color: var(--acento); opacity: 0.45;
+}
+
+.btn-tinta, .btn-dark, .btn-secondary {
+  background: var(--tinta); color: var(--papel); border-color: var(--tinta);
+}
+.btn-tinta:hover, .btn-dark:hover, .btn-secondary:hover {
+  background: var(--color-neutral-900); color: var(--papel); border-color: var(--color-neutral-900);
+}
+
+.btn-outline-secondary, .btn-outline-dark {
+  color: var(--tinta); border-color: var(--borde); background: transparent;
+}
+.btn-outline-secondary:hover, .btn-outline-dark:hover {
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
+  color: var(--tinta); border-color: var(--tinta);
+}
+
+.btn-outline-danger { color: var(--roja); border-color: var(--roja); }
+.btn-outline-danger:hover { background: var(--roja); border-color: var(--roja); color: var(--papel); }
+.btn-outline-success { color: var(--verde); border-color: var(--verde); }
+.btn-outline-success:hover { background: var(--verde); border-color: var(--verde); color: var(--papel); }
+
+/* Etiqueta a ras del borde izquierdo en botones más anchos que su texto. */
+.btn-bloque { width: 100%; justify-content: flex-start; text-align: left; }
+
+.alert { border: 1px solid var(--borde); background: var(--superficie); color: var(--tinta); }
+.alert-success {
+  border-color: var(--verde);
+  color: var(--verde);
+  background: color-mix(in srgb, var(--verde) 8%, transparent);
+}
+
+.form-check-input:checked { background-color: var(--acento); border-color: var(--acento); }
+.form-check-input:focus { border-color: var(--acento); box-shadow: none; }
+
+/* Acción en texto, del peso de un enlace pero sin subrayado. */
+.accion {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--gris);
+  cursor: pointer;
+}
+.accion:hover { color: var(--acento); }
+.accion-acento { color: var(--acento-hondo); }

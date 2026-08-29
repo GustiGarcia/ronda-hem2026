@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import initial from "./data/initial.json";
+import initial from './data/initial.json'
+import Marca from './componentes/Marca'
 import Sala from './vistas/Sala'
 import Presencial from './vistas/Presencial'
 import Panel from './vistas/Panel'
@@ -82,7 +83,7 @@ export default function App() {
             nota: 'Generada automáticamente por el sistema.',
             origen: 'sistema',
             mensajeId: null,
-            notifica: ['preceptoría'],
+            notifica: ['Preceptoría'],
             hora: ahora(),
             estado: 'pendiente_descargo',
             descargo: '',
@@ -197,68 +198,103 @@ export default function App() {
   const vistaActiva = pestanias.some(([k]) => k === vista) ? vista : 'sala'
 
   return (
-    <div className="container py-4" style={{ maxWidth: 880 }}>
-      <header className="d-flex justify-content-between align-items-center mb-4">
-        <div className="d-flex align-items-center gap-2">
-          <span className="marca fs-3">Ronda</span>
-          <span className="dato">· {datos.escuela}</span>
+    <div className="container px-3" style={{ maxWidth: 880 }}>
+      <header style={{ borderBottom: '2px solid var(--tinta)', paddingTop: 14 }}>
+        <div className="d-flex align-items-center justify-content-between gap-2">
+          <Marca tamanio={19} />
+          <span className="eyebrow">{datos.escuela}</span>
         </div>
-        <select
-          className="form-select form-select-sm w-auto"
-          value={usuarioId}
-          onChange={(e) => {
-            const id = Number(e.target.value)
-            setUsuarioId(id)
-            if (id !== 0) setVerAlumno(id)
-          }}
-        >
-          <option value={0}>{datos.docente.nombre} — docente</option>
-          {datos.estudiantes.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.nombre} — estudiante
-            </option>
+
+        <div className="mt-3">
+          <h1 className="titular" style={{ fontSize: 32 }}>
+            {datos.catedra}
+          </h1>
+          <div className="dato mt-1">
+            {datos.curso} · Prof. {datos.docente.nombre} ·{' '}
+            {datos.estudiantes.length} integrantes
+          </div>
+        </div>
+
+        <div className="d-flex align-items-center flex-wrap gap-3 py-3">
+          <div className="seg">
+            <label className="seg-opt" style={{ minHeight: 36 }}>
+              <input
+                type="radio"
+                name="rol"
+                checked={esDocente}
+                onChange={() => setUsuarioId(0)}
+              />
+              Docente
+            </label>
+            <label className="seg-opt" style={{ minHeight: 36 }}>
+              <input
+                type="radio"
+                name="rol"
+                checked={!esDocente}
+                onChange={() => setUsuarioId(verAlumno)}
+              />
+              Estudiante
+            </label>
+          </div>
+
+          {esDocente ? (
+            <span className="dato">Ves las herramientas de convivencia</span>
+          ) : (
+            <label className="d-flex align-items-center gap-2 dato mb-0">
+              Como
+              <select
+                className="form-select form-select-sm w-auto"
+                value={usuarioId}
+                onChange={(e) => {
+                  const id = Number(e.target.value)
+                  setUsuarioId(id)
+                  setVerAlumno(id)
+                }}
+              >
+                {datos.estudiantes.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                  </option>
+                ))}
+              </select>
+              {datos.curso}
+            </label>
+          )}
+        </div>
+
+        <nav className="d-flex flex-wrap">
+          {pestanias.map(([clave, texto]) => (
+            <button
+              key={clave}
+              className={`pestania ${vistaActiva === clave ? 'activa' : ''}`}
+              onClick={() => setVista(clave)}
+            >
+              {texto}
+            </button>
           ))}
-        </select>
+        </nav>
       </header>
 
-      <div className="regla pt-3 mb-3">
-        <div className="eyebrow">Cátedra</div>
-        <div className="fs-4 fw-bold">{datos.catedra}</div>
-        <div className="dato">
-          {datos.curso} · {datos.docente.nombre} · {datos.estudiantes.length} integrantes
-        </div>
-      </div>
-
-      <nav className="d-flex flex-wrap mb-4 border-bottom">
-        {pestanias.map(([clave, texto]) => (
-          <button
-            key={clave}
-            className={`pestania ${vistaActiva === clave ? 'activa' : ''}`}
-            onClick={() => setVista(clave)}
-          >
-            {texto}
-          </button>
-        ))}
-      </nav>
-
-      {vistaActiva === 'sala' && (
-        <Sala {...comun} subsalaId={subsalaId} setSubsalaId={setSubsalaId} />
-      )}
-      {vistaActiva === 'grupos' && <Grupos {...comun} />}
-      {vistaActiva === 'presencial' && <Presencial {...comun} />}
-      {vistaActiva === 'panel' && (
-        <Panel {...comun} verAlumno={setVerAlumno} irA={setVista} />
-      )}
-      {vistaActiva === 'historial' && (
-        <Historial
-          {...comun}
-          alumnoId={esDocente ? verAlumno : usuarioId}
-          setAlumnoId={setVerAlumno}
-        />
-      )}
-      {vistaActiva === 'cierre' && (
-        <Cierre {...comun} subsalaId={subsalaId} setSubsalaId={setSubsalaId} />
-      )}
+      <main className="py-3 pb-5">
+        {vistaActiva === 'sala' && (
+          <Sala {...comun} subsalaId={subsalaId} setSubsalaId={setSubsalaId} />
+        )}
+        {vistaActiva === 'grupos' && <Grupos {...comun} />}
+        {vistaActiva === 'presencial' && <Presencial {...comun} />}
+        {vistaActiva === 'panel' && (
+          <Panel {...comun} verAlumno={setVerAlumno} irA={setVista} />
+        )}
+        {vistaActiva === 'historial' && (
+          <Historial
+            {...comun}
+            alumnoId={esDocente ? verAlumno : usuarioId}
+            setAlumnoId={setVerAlumno}
+          />
+        )}
+        {vistaActiva === 'cierre' && (
+          <Cierre {...comun} subsalaId={subsalaId} setSubsalaId={setSubsalaId} />
+        )}
+      </main>
     </div>
   )
 }
