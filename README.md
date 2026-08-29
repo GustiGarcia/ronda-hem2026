@@ -2,35 +2,25 @@
 
 **Espacio de intercambio escolar.**
 
-Ronda es un aula virtual donde la clase sigue conversando después del timbre. Lo que pasa en el aula y lo que pasa en el foro se acompañan desde un mismo lugar, con acuerdos claros y espacio para que cada estudiante sea escuchado antes de cualquier decisión.
+Ronda es un aula virtual donde la clase sigue conversando después del timbre. Organiza el curso en subsalas de trabajo, con roles rotativos por integrante, y un registro de convivencia que unifica lo que pasa en el aula presencial con lo que pasa en el foro.
+
+🔗 **Demo:** https://gustigarcia.github.io/ronda-hem2026/
 
 ---
 
 ## El problema
 
-Hoy la convivencia escolar se registra en lugares que no se hablan entre sí. Lo que ocurre en el aula queda en preceptoría, en un cuaderno o en la memoria del docente. Lo que ocurre en los espacios digitales que el curso ya usa no queda registrado en ningún lado.
-
-El resultado es que nadie tiene una mirada completa de la trayectoria de un estudiante. Y cuando hay que tomar una decisión, se toma con información parcial.
+Los foros educativos pierden el objetivo pedagógico: se escribe para cumplir la consigna y no para debatir, cada intervención se dirige al docente evaluador y no a los compañeros, y el hilo queda abierto sin ninguna instancia de cierre. En un curso de treinta, además, la responsabilidad individual se diluye.
 
 ## Qué propone Ronda
 
-Un mismo espacio para la conversación de la cátedra y para el registro de convivencia, con tres definiciones de diseño:
+**Subsalas con roles.** El docente arma grupos reducidos —al azar o a mano— y cada integrante recibe un rol con una tarea concreta: moderador, relator, sintetizador, cuestionador. La rotación evita que siempre sea el mismo el que modera o el que se cuelga.
 
-**Un solo legajo.** Las observaciones que se cargan desde el aula presencial y las que surgen en el foro van al mismo historial del estudiante. No hay dos registros paralelos.
+**Un legajo, dos entornos.** Las observaciones de convivencia que surgen en el aula presencial y las que surgen en el foro van al mismo historial del estudiante. Tres tarjetas —verde, amarilla, roja— y la roja siempre habilita una instancia de descargo antes de resolverse.
 
-**Se registra lo bueno, no solo lo malo.** La tarjeta verde reconoce actitudes que sostienen al grupo: ayudar a un compañero, sostener un acuerdo, aportar al trabajo colectivo. Hoy eso no queda escrito en ningún lado.
+**Un panel que mide interacción real, no participación.** No cuenta cuántos mensajes escribe cada uno, sino a quién le habla: si responde a un compañero o solo al docente. Esa es la señal de si hay debate genuino o cumplimiento de consigna.
 
-**Derecho a ser escuchado.** Antes de que una sanción se aplique, el estudiante tiene una instancia de descargo. La decisión no es automática.
-
-## Sistema de tarjetas
-
-| Tarjeta | Para qué |
-|---|---|
-| Verde | Actitudes positivas y aportes a la convivencia del grupo |
-| Amarilla | Llamado de atención sobre un acuerdo de convivencia |
-| Roja | Situación grave. Habilita descargo del estudiante antes de resolver |
-
-Cada tarjeta registra su origen (aula presencial o espacio virtual), el motivo tomado de un catálogo acordado, quién la cargó y cuándo.
+**Cierre con metacognición.** El docente cierra el hilo y pide síntesis: qué idea de un compañero te hizo cambiar algo, qué pregunta te queda abierta. La idea deja de quedar en el aire.
 
 ## Estado del proyecto
 
@@ -38,33 +28,48 @@ Prototipo funcional desarrollado durante la Hackathon EduTech Mendoza 2026. No e
 
 ### Pantallas
 
-- **Sala** — el foro de la cátedra
-- **Carga presencial** — registro de tarjetas originadas en el aula
-- **Historial** — la trayectoria del estudiante con ambos orígenes unificados
-- **Descargo** — instancia de respuesta del estudiante
+- **Sala** — el foro de la cátedra, por subsala
+- **Grupos** — armado de subsalas al azar o a dedo, con roles
+- **Aula** — registro de tarjetas originadas en la clase presencial
+- **Interacción** — panel agregado por estudiante
+- **Legajo** — historial unificado con instancia de descargo
+- **Cierre** — síntesis metacognitiva del hilo
 
 ## Tecnología
 
-React + Vite + Bootstrap.
+React + Vite + Bootstrap. Sin backend: el estado vive en memoria del navegador, con datos de prueba precargados.
 
 ```bash
 npm install
 npm run dev
 ```
 
+### Deploy
+
+```bash
+npm run deploy
+```
+
+Publica el build en la rama `gh-pages`, servida por GitHub Pages.
+
 ## Pendientes
 
 - Persistencia y backend
 - Autenticación contra el padrón de estudiantes de la escuela
-- Funcionamiento offline con sincronización posterior, pensando en escuelas con conectividad intermitente
-- Panel de moderación para el docente
+- Funcionamiento offline con sincronización posterior
+- Canal de audio para las intervenciones del foro
 
 ## Marco normativo
 
-Ronda no crea un régimen disciplinario propio: se apoya en los acuerdos de convivencia que cada institución ya tiene. El catálogo de faltas es configurable por escuela, y cualquier implementación real requiere el aval del equipo directivo y consentimiento informado de las familias sobre qué se registra y quién accede.
+Ronda no crea un régimen disciplinario propio: se apoya en los acuerdos de convivencia que cada institución ya tiene. El catálogo de faltas es configurable por escuela, y cualquier implementación real requiere aval del equipo directivo y consentimiento informado de las familias sobre qué se registra y quién accede.
 
-## Equipo
+## Equipo — Los Simuladores
 
 Desarrollado durante la Hackathon EduTech Mendoza 2026, organizada por el IES 9-023 de Maipú y el IES Tomás Alva Edison.
 
-Equipo interdisciplinario integrado por perfiles de educación física, biología, farmacia, diseño gráfico y comunicación social.
+- Ulises Daniel Nuñez — Capitán 
+- Nydia Vitale — Comunicadora, pregunta clave y pitch
+- Matías Amat Sánchez — Facilitador, meta
+- Guillermo Juliá — Desarrollador, problemática
+- Gustavo Alejandro García — Programador, diseño
+- 
