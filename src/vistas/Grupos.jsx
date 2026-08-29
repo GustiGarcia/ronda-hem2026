@@ -147,6 +147,7 @@ function CerrarTodosModal({ grupos, acciones, onCerrar }) {
 function TarjetaGrupo({ grupo, datos, usuarioId, esDocente, nombreDe, modalidadDe, acciones, onCerrar }) {
   const [archivo, setArchivo] = useState('')
   const [texto, setTexto] = useState('')
+  const [editarRoles, setEditarRoles] = useState(false)
   const modalidad = modalidadDe(grupo)
   const cerrada = grupo.estado === 'cerrada'
   const puedeParticipar = esDocente || grupo.integrantes.includes(usuarioId)
@@ -196,6 +197,53 @@ function TarjetaGrupo({ grupo, datos, usuarioId, esDocente, nombreDe, modalidadD
           })}
           {grupo.integrantes.length === 0 && <div className="dato">Vacío.</div>}
         </div>
+
+        {/* El reparto se puede rehacer sobre el grupo ya publicado: alguien
+            falta, cambia de rol o quedó mal asignado en el sorteo. */}
+        {!modalidad.sinRoles && esDocente && !cerrada && (
+          <>
+            <div className="d-flex align-items-baseline justify-content-between gap-2 mt-3">
+              <span className="eyebrow">Roles</span>
+              <button
+                className="accion accion-acento"
+                onClick={() => setEditarRoles((v) => !v)}
+              >
+                {editarRoles ? 'Listo' : 'Editar roles'}
+              </button>
+            </div>
+
+            {editarRoles && (
+              <div className="row g-2 mt-1">
+                {datos.roles.map((r) => (
+                  <div className="col-12 col-sm-4" key={r.id}>
+                    <div className="field">
+                      <label htmlFor={`rol-${grupo.id}-${r.id}`}>{r.nombre}</label>
+                      <select
+                        id={`rol-${grupo.id}-${r.id}`}
+                        className="form-select form-select-sm"
+                        value={grupo.roles?.[r.id] || ''}
+                        onChange={(e) =>
+                          acciones.asignarRolSubsala(
+                            grupo.id,
+                            r.id,
+                            e.target.value ? Number(e.target.value) : null
+                          )
+                        }
+                      >
+                        <option value="">Sin asignar</option>
+                        {grupo.integrantes.map((id) => (
+                          <option key={id} value={id}>
+                            {nombreDe(id)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
 
         {!modalidad.sinRoles && (
           <div className="field mt-3">

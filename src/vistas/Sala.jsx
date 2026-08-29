@@ -58,17 +58,14 @@ export default function Sala(props) {
       </div>
 
       <div className="d-flex flex-wrap align-items-center gap-2 pt-3">
-        {cerrada ? (
-          <span className="sello verde">sala cerrada con síntesis</span>
-        ) : (
-          esDocente && (
-            <button className="accion accion-acento" onClick={() => setVerCierre(true)}>
-              Cerrar sala
-            </button>
-          )
+        {cerrada && <span className="sello verde">sala cerrada con síntesis</span>}
+        {!cerrada && esDocente && (
+          <button className="btn btn-secondary" onClick={() => setVerCierre(true)}>
+            Cerrar sala
+          </button>
         )}
         {cerrada && (
-          <button className="accion" onClick={() => setVerCierre(true)}>
+          <button className="btn btn-secondary" onClick={() => setVerCierre(true)}>
             Ver cierre
           </button>
         )}

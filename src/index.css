@@ -325,6 +325,38 @@ body {
 .compositor-fijo-inner { width: 100%; max-width: 880px; }
 .compositor-fijo .form-control { background: var(--papel); }
 
+/* ── hoja de informe ───────────────────────────────────────────────────────
+   Página aparte que tapa la app: se lee de corrido y se imprime sin la barra. */
+
+.hoja-informe {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: var(--papel);
+}
+.hoja-informe-ancho {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding-inline: 1rem;
+}
+.hoja-informe-barra {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--superficie);
+  border-bottom: 2px solid var(--tinta);
+  padding: 10px 0;
+}
+
+@media print {
+  .hoja-informe { position: static; overflow: visible; }
+  .hoja-informe-barra { display: none; }
+  .hoja-informe-ancho { max-width: none; padding-inline: 0; }
+  .hoja-informe section { break-inside: avoid; }
+}
+
 /* ── diálogo ───────────────────────────────────────────────────────────── */
 
 .fondo-modal {

@@ -19,6 +19,9 @@ export default function App() {
   const [rol, setRol] = useState(null)
   const [cursoActivo, setCursoActivo] = useState(null)
   const [cursos, setCursos] = useState(cursosIniciales)
+  // Vive acá y no en CursoApp para que lo que carga la docente siga estando al
+  // cambiar de rol: es lo que permite mostrar la vuelta completa en la demo.
+  const [datos, setDatos] = useState(initial)
 
   function elegirRol(nuevoRol) {
     setRol(nuevoRol)
@@ -58,6 +61,7 @@ export default function App() {
     return (
       <div className="container px-3" style={{ maxWidth: 880 }}>
         <DashboardDocenteConPerfil
+          datos={datos}
           cursos={cursos}
           onEntrarCurso={entrarCurso}
           onCrearCurso={crearCurso}
@@ -72,25 +76,37 @@ export default function App() {
     const misCursos = cursos.filter((c) => c.activo)
     return (
       <div className="container px-3" style={{ maxWidth: 880 }}>
-        <DashboardEstudianteConPerfil cursos={misCursos} onEntrarCurso={entrarCurso} onSalir={salir} />
+        <DashboardEstudianteConPerfil
+          datos={datos}
+          cursos={misCursos}
+          onEntrarCurso={entrarCurso}
+          onSalir={salir}
+        />
       </div>
     )
   }
 
   return (
     <div className="container px-3" style={{ maxWidth: 880 }}>
-      <CursoApp rol={rol} cursoMeta={cursoActivo} onVolver={volverADashboard} onSalir={salir} />
+      <CursoApp
+        rol={rol}
+        cursoMeta={cursoActivo}
+        datos={datos}
+        setDatos={setDatos}
+        onVolver={volverADashboard}
+        onSalir={salir}
+      />
     </div>
   )
 }
 
-function DashboardDocenteConPerfil({ cursos, onEntrarCurso, onCrearCurso, onSalir }) {
+function DashboardDocenteConPerfil({ datos, cursos, onEntrarCurso, onCrearCurso, onSalir }) {
   const [verPerfil, setVerPerfil] = useState(false)
   return (
     <>
       <DashboardDocente
         cursos={cursos}
-        nombreDocente={initial.docente.nombre}
+        nombreDocente={datos.docente.nombre}
         onEntrarCurso={onEntrarCurso}
         onCrearCurso={onCrearCurso}
         onVerPerfil={() => setVerPerfil(true)}
@@ -98,9 +114,9 @@ function DashboardDocenteConPerfil({ cursos, onEntrarCurso, onCrearCurso, onSali
       {verPerfil && (
         <Perfil
           rol="docente"
-          datos={initial}
+          datos={datos}
           usuarioId={0}
-          nombreDe={() => initial.docente.nombre}
+          nombreDe={() => datos.docente.nombre}
           onCerrar={() => setVerPerfil(false)}
           onSalir={onSalir}
         />
@@ -109,9 +125,9 @@ function DashboardDocenteConPerfil({ cursos, onEntrarCurso, onCrearCurso, onSali
   )
 }
 
-function DashboardEstudianteConPerfil({ cursos, onEntrarCurso, onSalir }) {
+function DashboardEstudianteConPerfil({ datos, cursos, onEntrarCurso, onSalir }) {
   const [verPerfil, setVerPerfil] = useState(false)
-  const alumno = initial.estudiantes[0]
+  const alumno = datos.estudiantes[0]
   return (
     <>
       <DashboardEstudiante
@@ -123,7 +139,7 @@ function DashboardEstudianteConPerfil({ cursos, onEntrarCurso, onSalir }) {
       {verPerfil && (
         <Perfil
           rol="estudiante"
-          datos={initial}
+          datos={datos}
           usuarioId={alumno.id}
           nombreDe={() => alumno.nombre}
           onCerrar={() => setVerPerfil(false)}
@@ -134,10 +150,9 @@ function DashboardEstudianteConPerfil({ cursos, onEntrarCurso, onSalir }) {
   )
 }
 
-function CursoApp({ rol, cursoMeta, onVolver, onSalir }) {
-  const [datos, setDatos] = useState(initial)
+function CursoApp({ rol, cursoMeta, datos, setDatos, onVolver, onSalir }) {
   const esDocente = rol === 'docente'
-  const [usuarioId] = useState(esDocente ? 0 : initial.estudiantes[0].id)
+  const [usuarioId] = useState(esDocente ? 0 : datos.estudiantes[0].id)
   const [vista, setVista] = useState('sala')
   const [verPerfil, setVerPerfil] = useState(false)
 
@@ -245,6 +260,24 @@ function CursoApp({ rol, cursoMeta, onVolver, onSalir }) {
     }))
   }
 
+  // Reparto de roles sobre un grupo ya publicado: nadie lleva dos roles en el
+  // mismo grupo, así que primero se le saca el que tuviera.
+  function asignarRolSubsala(subsalaId, rolId, estudianteId) {
+    setDatos((d) => ({
+      ...d,
+      subsalas: d.subsalas.map((s) => {
+        if (s.id !== subsalaId) return s
+        const roles = { ...(s.roles || {}) }
+        Object.keys(roles).forEach((r) => {
+          if (roles[r] === estudianteId) delete roles[r]
+        })
+        if (estudianteId) roles[rolId] = estudianteId
+        else delete roles[rolId]
+        return { ...s, roles }
+      }),
+    }))
+  }
+
   function guardarSintesis(id, estudianteId, cambio, pregunta) {
     setDatos((d) => ({
       ...d,
@@ -312,6 +345,7 @@ function CursoApp({ rol, cursoMeta, onVolver, onSalir }) {
     actualizarConsigna,
     darTarjeta,
     cerrarSubsala,
+    asignarRolSubsala,
     guardarSintesis,
     publicarGrupos,
   }
@@ -328,6 +362,7 @@ function CursoApp({ rol, cursoMeta, onVolver, onSalir }) {
     : [
         ['sala', 'Sala'],
         ['grupos', 'Grupos'],
+        ['informe', 'Mi legajo'],
       ]
 
   const vistaActiva = pestanias.some(([k]) => k === vista) ? vista : 'sala'
@@ -376,7 +411,9 @@ function CursoApp({ rol, cursoMeta, onVolver, onSalir }) {
         {vistaActiva === 'sala' && <Sala {...comun} />}
         {vistaActiva === 'grupos' && <Grupos {...comun} />}
         {vistaActiva === 'alumnos' && <Alumnos datos={datos} setDatos={setDatos} />}
-        {vistaActiva === 'informe' && <Informe datos={datos} />}
+        {vistaActiva === 'informe' && (
+          <Informe datos={datos} esDocente={esDocente} usuarioId={usuarioId} />
+        )}
       </main>
 
       {verPerfil && (
