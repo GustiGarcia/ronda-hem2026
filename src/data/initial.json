@@ -1,0 +1,13 @@
+{
+  "catedra": "Programación",
+  "curso": "6.º 3.ª",
+  "docente": "Verónica Salinas",
+  "estudiantes": [
+    { "id": 1, "nombre": "Lucía Ibarra" },
+    { "id": 2, "nombre": "Bautista Ferreyra" }
+  ],
+  "subsalas": [],
+  "mensajes": [],
+  "tarjetas": [],
+  "sintesis": []
+}
