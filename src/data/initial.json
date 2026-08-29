@@ -1,13 +1,62 @@
 {
+  "escuela": "Esc. Técnica N.º 4-012 · Mendoza",
   "catedra": "Programación",
   "curso": "6.º 3.ª",
-  "docente": "Verónica Salinas",
+  "docente": { "id": 0, "nombre": "Verónica Salinas" },
+  "consigna": {
+    "titulo": "TP 4 — API de la biblioteca escolar",
+    "detalle": "Entrega miércoles 12/09 · adjunta 1 archivo"
+  },
   "estudiantes": [
     { "id": 1, "nombre": "Lucía Ibarra" },
-    { "id": 2, "nombre": "Bautista Ferreyra" }
+    { "id": 2, "nombre": "Bautista Ferreyra" },
+    { "id": 3, "nombre": "Camila Ortiz" },
+    { "id": 4, "nombre": "Thiago Molina" },
+    { "id": 5, "nombre": "Julieta Peralta" },
+    { "id": 6, "nombre": "Ignacio Funes" },
+    { "id": 7, "nombre": "Morena Quiroga" },
+    { "id": 8, "nombre": "Facundo Sosa" }
   ],
-  "subsalas": [],
-  "mensajes": [],
+  "subsalas": [
+    {
+      "id": 1,
+      "nombre": "Grupo A",
+      "pregunta": "¿El endpoint devuelve el socio completo o solo el id?",
+      "integrantes": [1, 2, 3, 4],
+      "estado": "abierta",
+      "conclusion": ""
+    },
+    {
+      "id": 2,
+      "nombre": "Grupo B",
+      "pregunta": "¿Cómo modelamos los préstamos vencidos?",
+      "integrantes": [5, 6, 7, 8],
+      "estado": "abierta",
+      "conclusion": ""
+    }
+  ],
+  "faltas": [
+    { "id": "v1", "tipo": "verde", "motivo": "Ayudó a un compañero a resolver una duda" },
+    { "id": "v2", "tipo": "verde", "motivo": "Retomó y amplió la idea de otro" },
+    { "id": "v3", "tipo": "verde", "motivo": "Sostuvo un acuerdo de convivencia" },
+    { "id": "a1", "tipo": "amarilla", "motivo": "Lenguaje inapropiado" },
+    { "id": "a2", "tipo": "amarilla", "motivo": "Intervención fuera de tema reiterada" },
+    { "id": "a3", "tipo": "amarilla", "motivo": "Descalifica el aporte de un compañero" },
+    { "id": "r1", "tipo": "roja", "motivo": "Agresión a un compañero" },
+    { "id": "r2", "tipo": "roja", "motivo": "Uso indebido de imágenes de compañeros" }
+  ],
+  "mensajes": [
+    { "id": 1, "autorId": 0, "subsalaId": 1, "respondeA": null, "texto": "Buen día, 6.º 3.ª. Dejé fijada la consigna del TP4. Trabajen la pregunta del grupo antes de escribir código.", "hora": "09:02" },
+    { "id": 2, "autorId": 1, "subsalaId": 1, "respondeA": null, "texto": "Profe, en el punto 3 el endpoint devuelve el socio completo o solo el id?", "hora": "09:14" },
+    { "id": 3, "autorId": 2, "subsalaId": 1, "respondeA": 2, "texto": "Yo lo hice con el socio completo, pero me quedó una respuesta enorme. Capaz conviene solo el id y después consultar aparte.", "hora": "09:19" },
+    { "id": 4, "autorId": 3, "subsalaId": 1, "respondeA": 3, "texto": "Depende de para qué lo use el front. Si es una lista, el id alcanza; si es el detalle, necesitás todo.", "hora": "09:25" },
+    { "id": 5, "autorId": 2, "subsalaId": 1, "respondeA": 4, "texto": "No lo había pensado así. Entonces la respuesta cambia según la pantalla, no según el endpoint.", "hora": "09:31" },
+    { "id": 6, "autorId": 4, "subsalaId": 1, "respondeA": null, "texto": "Profe, ¿esto entra en la nota del trimestre?", "hora": "09:33" },
+    { "id": 7, "autorId": 5, "subsalaId": 2, "respondeA": null, "texto": "Profe, subo el diagrama de préstamos.", "hora": "09:12" },
+    { "id": 8, "autorId": 6, "subsalaId": 2, "respondeA": 7, "texto": "Julieta, si el préstamo vence, ¿el estado lo calculás o lo guardás?", "hora": "09:20" },
+    { "id": 9, "autorId": 5, "subsalaId": 2, "respondeA": 8, "texto": "Lo calculaba, pero con tu pregunta me di cuenta de que necesito guardar la fecha de devolución igual.", "hora": "09:27" },
+    { "id": 10, "autorId": 7, "subsalaId": 2, "respondeA": null, "texto": "listo profe", "hora": "09:29" }
+  ],
   "tarjetas": [],
   "sintesis": []
 }
