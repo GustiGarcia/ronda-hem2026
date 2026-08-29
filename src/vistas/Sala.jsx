@@ -7,6 +7,8 @@ export default function Sala({
   usuarioId,
   esDocente,
   nombreDe,
+  rolDe,
+  modalidadDe,
   acciones,
   subsalaId,
   setSubsalaId,
@@ -18,6 +20,7 @@ export default function Sala({
   const subsala = datos.subsalas.find((s) => s.id === subsalaId) || datos.subsalas[0]
   const mensajes = datos.mensajes.filter((m) => m.subsalaId === subsala.id)
   const cerrada = subsala.estado === 'cerrada'
+  const modalidad = modalidadDe(subsala)
 
   const misSalas = esDocente
     ? datos.subsalas
@@ -56,8 +59,23 @@ export default function Sala({
         {cerrada && <span className="sello verde">cerrada con síntesis</span>}
       </div>
 
-      {subsala.pregunta && (
-        <div className="dato mt-2">{subsala.pregunta}</div>
+      <div className="d-flex align-items-baseline gap-2 mt-3">
+        <span className="marbete marbete-neutro">{modalidad.nombre}</span>
+        {subsala.pregunta && <span className="dato">{subsala.pregunta}</span>}
+      </div>
+
+      {datos.roles.some((r) => subsala.roles?.[r.id]) && (
+        <div className="d-flex flex-wrap gap-3 mt-2">
+          {datos.roles.map((r) => {
+            const quien = subsala.roles?.[r.id]
+            if (!quien) return null
+            return (
+              <span key={r.id} className="dato" style={{ fontSize: 11.5 }}>
+                <span className="eyebrow">{r.nombre}</span> {nombreDe(quien)}
+              </span>
+            )
+          })}
+        </div>
       )}
 
       <div className="separador-dia">
@@ -69,6 +87,7 @@ export default function Sala({
         const citado = datos.mensajes.find((x) => x.id === m.respondeA)
         const autor = nombreDe(m.autorId)
         const esDelDocente = m.autorId === 0
+        const rol = esDelDocente ? null : rolDe(m.autorId, subsala.id)
 
         // El estudiante ve el sello solo sobre su propio mensaje.
         const visibles = datos.tarjetas.filter(
@@ -90,6 +109,11 @@ export default function Sala({
                   {autor}
                 </span>
                 {esDelDocente && <span className="marbete">Docente</span>}
+                {rol && (
+                  <span className="marbete marbete-neutro" title={rol.desc}>
+                    {rol.nombre}
+                  </span>
+                )}
                 <span className="dato ms-auto" style={{ fontSize: 11 }}>
                   {m.hora}
                 </span>

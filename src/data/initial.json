@@ -1,12 +1,58 @@
 {
-  "escuela": "Esc. Técnica N.º 4-012 · Mendoza",
-  "catedra": "Programación",
-  "curso": "6.º 3.ª",
+  "escuela": "I.E.S. N.º 9-011 · Mendoza",
+  "catedra": "Psicología del Desarrollo",
+  "curso": "1.º año",
   "docente": { "id": 0, "nombre": "Verónica Salinas" },
   "consigna": {
-    "titulo": "TP 4 — API de la biblioteca escolar",
+    "titulo": "TP 3 — Análisis de caso: adolescencia y grupo",
     "detalle": "Entrega miércoles 12/09 · adjunta 1 archivo"
   },
+
+  "modalidades": [
+    {
+      "id": "debate",
+      "nombre": "Debate",
+      "frase": "para debatir",
+      "aporte": "síntesis",
+      "unidad": "Grupo",
+      "plural": "grupos",
+      "campo": "Pregunta que discute el grupo",
+      "ejemplo": "¿El grupo de pares sostiene o presiona?",
+      "nota": "Cada grupo discute una pregunta y cierra con una síntesis.",
+      "cierre": ["¿Qué idea de un compañero te hizo cambiar algo?", "¿Qué pregunta te queda abierta?"]
+    },
+    {
+      "id": "trabajo",
+      "nombre": "Trabajo",
+      "frase": "para trabajar",
+      "aporte": "cierre",
+      "unidad": "Grupo",
+      "plural": "grupos",
+      "campo": "Tarea del grupo",
+      "ejemplo": "Analizar el caso 2 y traer tres hipótesis.",
+      "nota": "Cada grupo tiene una tarea y cierra con lo que produjo.",
+      "cierre": ["¿Qué produjeron y quién hizo qué?", "¿Qué les quedó sin resolver?"]
+    },
+    {
+      "id": "juego",
+      "nombre": "Juego",
+      "frase": "para jugar",
+      "aporte": "devolución",
+      "unidad": "Equipo",
+      "plural": "equipos",
+      "campo": "Consigna del equipo",
+      "ejemplo": "Cancha 1 · 8 minutos · rota el arquero en cada gol.",
+      "nota": "Cada equipo recibe su consigna y cierra con cómo les fue.",
+      "cierre": ["¿Qué les salió bien como equipo?", "¿Qué cambiarían para la próxima?"]
+    }
+  ],
+
+  "roles": [
+    { "id": "vocero", "nombre": "Vocero", "desc": "Habla por el grupo" },
+    { "id": "puente", "nombre": "Puente", "desc": "Se asegura de que todos entren" },
+    { "id": "relator", "nombre": "Relator", "desc": "Registra lo que se acordó" }
+  ],
+
   "estudiantes": [
     { "id": 1, "nombre": "Lucía Ibarra" },
     { "id": 2, "nombre": "Bautista Ferreyra" },
@@ -15,26 +61,88 @@
     { "id": 5, "nombre": "Julieta Peralta" },
     { "id": 6, "nombre": "Ignacio Funes" },
     { "id": 7, "nombre": "Morena Quiroga" },
-    { "id": 8, "nombre": "Facundo Sosa" }
+    { "id": 8, "nombre": "Facundo Sosa" },
+    { "id": 9, "nombre": "Valentina Rocca" },
+    { "id": 10, "nombre": "Joaquín Zapata" },
+    { "id": 11, "nombre": "Emilia Carrizo" },
+    { "id": 12, "nombre": "Santino Bustos" },
+    { "id": 13, "nombre": "Iván Colombo" },
+    { "id": 14, "nombre": "Lautaro Vera" },
+    { "id": 15, "nombre": "Renata Salvatierra" },
+    { "id": 16, "nombre": "Mateo Aguirre" },
+    { "id": 17, "nombre": "Guadalupe Ruiz" },
+    { "id": 18, "nombre": "Benjamín Cabrera" },
+    { "id": 19, "nombre": "Catalina Ávila" },
+    { "id": 20, "nombre": "Franco Maldonado" },
+    { "id": 21, "nombre": "Milagros Páez" },
+    { "id": 22, "nombre": "Tomás Aguilar" },
+    { "id": 23, "nombre": "Martina Escobar" },
+    { "id": 24, "nombre": "Nahuel Ledesma" }
   ],
+
   "subsalas": [
     {
       "id": 1,
-      "nombre": "Grupo A",
-      "pregunta": "¿El endpoint devuelve el socio completo o solo el id?",
+      "nombre": "Grupo 1",
+      "tipo": "debate",
+      "pregunta": "¿El grupo de pares sostiene o presiona? ¿Se puede separar una cosa de la otra?",
       "integrantes": [1, 2, 3, 4],
+      "roles": { "vocero": 3, "puente": 1, "relator": 2 },
       "estado": "abierta",
       "conclusion": ""
     },
     {
       "id": 2,
-      "nombre": "Grupo B",
-      "pregunta": "¿Cómo modelamos los préstamos vencidos?",
+      "nombre": "Grupo 2",
+      "tipo": "debate",
+      "pregunta": "¿Qué cambia en el análisis si el caso ocurre a los 13 y no a los 17?",
       "integrantes": [5, 6, 7, 8],
+      "roles": { "vocero": 5, "puente": 6, "relator": 7 },
+      "estado": "abierta",
+      "conclusion": ""
+    },
+    {
+      "id": 3,
+      "nombre": "Grupo 3",
+      "tipo": "debate",
+      "pregunta": "¿Qué le pasa al que queda afuera del grupo?",
+      "integrantes": [9, 10, 11, 12],
+      "roles": {},
+      "estado": "abierta",
+      "conclusion": ""
+    },
+    {
+      "id": 4,
+      "nombre": "Grupo 4",
+      "tipo": "debate",
+      "pregunta": "¿La familia sigue pesando en la adolescencia o el grupo la reemplaza?",
+      "integrantes": [13, 14, 15, 16],
+      "roles": {},
+      "estado": "abierta",
+      "conclusion": ""
+    },
+    {
+      "id": 5,
+      "nombre": "Grupo 5",
+      "tipo": "debate",
+      "pregunta": "¿Se puede analizar un caso sin juzgar a la persona?",
+      "integrantes": [17, 18, 19, 20],
+      "roles": {},
+      "estado": "abierta",
+      "conclusion": ""
+    },
+    {
+      "id": 6,
+      "nombre": "Grupo 6",
+      "tipo": "debate",
+      "pregunta": "¿Qué observaríamos si tuviéramos al grupo de Ana delante?",
+      "integrantes": [21, 22, 23, 24],
+      "roles": {},
       "estado": "abierta",
       "conclusion": ""
     }
   ],
+
   "faltas": [
     { "id": "v1", "tipo": "verde", "motivo": "Ayudó a un compañero a resolver una duda" },
     { "id": "v2", "tipo": "verde", "motivo": "Retomó y amplió la idea de otro" },
@@ -45,18 +153,20 @@
     { "id": "r1", "tipo": "roja", "motivo": "Agresión a un compañero" },
     { "id": "r2", "tipo": "roja", "motivo": "Uso indebido de imágenes de compañeros" }
   ],
+
   "mensajes": [
-    { "id": 1, "autorId": 0, "subsalaId": 1, "respondeA": null, "texto": "Buen día, 6.º 3.ª. Dejé fijada la consigna del TP4. Trabajen la pregunta del grupo antes de escribir código.", "hora": "09:02" },
-    { "id": 2, "autorId": 1, "subsalaId": 1, "respondeA": null, "texto": "Profe, en el punto 3 el endpoint devuelve el socio completo o solo el id?", "hora": "09:14" },
-    { "id": 3, "autorId": 2, "subsalaId": 1, "respondeA": 2, "texto": "Yo lo hice con el socio completo, pero me quedó una respuesta enorme. Capaz conviene solo el id y después consultar aparte.", "hora": "09:19" },
-    { "id": 4, "autorId": 3, "subsalaId": 1, "respondeA": 3, "texto": "Depende de para qué lo use el front. Si es una lista, el id alcanza; si es el detalle, necesitás todo.", "hora": "09:25" },
-    { "id": 5, "autorId": 2, "subsalaId": 1, "respondeA": 4, "texto": "No lo había pensado así. Entonces la respuesta cambia según la pantalla, no según el endpoint.", "hora": "09:31" },
-    { "id": 6, "autorId": 4, "subsalaId": 1, "respondeA": null, "texto": "Profe, ¿esto entra en la nota del trimestre?", "hora": "09:33" },
-    { "id": 7, "autorId": 5, "subsalaId": 2, "respondeA": null, "texto": "Profe, subo el diagrama de préstamos.", "hora": "09:12" },
-    { "id": 8, "autorId": 6, "subsalaId": 2, "respondeA": 7, "texto": "Julieta, si el préstamo vence, ¿el estado lo calculás o lo guardás?", "hora": "09:20" },
-    { "id": 9, "autorId": 5, "subsalaId": 2, "respondeA": 8, "texto": "Lo calculaba, pero con tu pregunta me di cuenta de que necesito guardar la fecha de devolución igual.", "hora": "09:27" },
+    { "id": 1, "autorId": 0, "subsalaId": 1, "respondeA": null, "texto": "Buen día. Dejé fijada la consigna del TP3. Antes de escribir el análisis, discutan la pregunta del grupo.", "hora": "09:02" },
+    { "id": 2, "autorId": 1, "subsalaId": 1, "respondeA": null, "texto": "Profe, en el caso de Ana, ¿el grupo la sostiene o la presiona? Porque parece las dos cosas a la vez.", "hora": "09:14" },
+    { "id": 3, "autorId": 2, "subsalaId": 1, "respondeA": 2, "texto": "Yo lo leí como presión. Deja de ir a entrenar para quedarse con ellos.", "hora": "09:19" },
+    { "id": 4, "autorId": 3, "subsalaId": 1, "respondeA": 3, "texto": "Pero también es el único lugar donde la escuchan. Si le sacás el grupo, no le queda nada.", "hora": "09:25" },
+    { "id": 5, "autorId": 2, "subsalaId": 1, "respondeA": 4, "texto": "No lo había pensado así. Entonces no es sostén o presión: es que el sostén tiene un precio.", "hora": "09:31" },
+    { "id": 6, "autorId": 4, "subsalaId": 1, "respondeA": null, "texto": "Profe, ¿esto entra en el parcial?", "hora": "09:33" },
+    { "id": 7, "autorId": 5, "subsalaId": 2, "respondeA": null, "texto": "Subo el cuadro comparativo de las etapas.", "hora": "09:12" },
+    { "id": 8, "autorId": 6, "subsalaId": 2, "respondeA": 7, "texto": "Juli, si Ana tuviera 13, ¿el grupo pesaría igual que a los 17?", "hora": "09:20" },
+    { "id": 9, "autorId": 5, "subsalaId": 2, "respondeA": 8, "texto": "Con tu pregunta me di cuenta: a los 13 el grupo define la identidad, a los 17 ya la discute.", "hora": "09:27" },
     { "id": 10, "autorId": 7, "subsalaId": 2, "respondeA": null, "texto": "listo profe", "hora": "09:29" }
   ],
+
   "tarjetas": [],
   "sintesis": []
 }

@@ -11,6 +11,34 @@ npm install
 npm run dev
 ```
 
+El ejemplo cargado es Psicología del Desarrollo, 1.º año de terciario, 24
+estudiantes (`src/data/initial.json`).
+
+## Grupos: para qué y quién es quién
+
+Armar grupos no es solo repartir gente. Ronda pregunta primero **para qué** son,
+y eso cambia el vocabulario y el cierre de toda la pantalla:
+
+| Modalidad | Unidad | Cada uno recibe | Cierra con |
+| --- | --- | --- | --- |
+| **Debate** | Grupo | una pregunta que discutir | una síntesis |
+| **Trabajo** | Grupo | una tarea | un cierre |
+| **Juego** | Equipo | una consigna | una devolución |
+
+Se agregan en `modalidades` dentro de `initial.json`; no hay nada cableado en el
+código.
+
+Dentro de cada grupo se reparten tres **roles**, a mano o al azar:
+
+- **Vocero** — habla por el grupo y presenta la conclusión al curso.
+- **Puente** — se asegura de que todos entren. Es el rol que sostiene la tesis de
+  Ronda: el círculo que no se cierra.
+- **Relator** — registra lo que se acordó.
+
+Nadie lleva dos roles en el mismo grupo. El reparto viaja con la publicación: el
+mensaje que la docente deja en el hilo lista a cada integrante con su rol al
+lado, y el rol después aparece junto al nombre en cada mensaje y en el cierre.
+
 ## Sistema de diseño — Modernist
 
 Plano y arquitectónico, todo en Archivo, un único acento rojo sobre fondo claro,
@@ -46,12 +74,12 @@ rellena. Por debajo de 18 px va solo la marca, sin la palabra
 | --- | --- |
 | `src/App.jsx` | Estado de toda la app, las acciones y el encabezado con el cambio de rol |
 | `src/vistas/Sala.jsx` | El hilo de la cátedra y el diálogo de observación de convivencia |
-| `src/vistas/Grupos.jsx` | Armado de grupos, al azar o personalizado, y su publicación en el hilo |
+| `src/vistas/Grupos.jsx` | Modalidad, armado al azar o personalizado, reparto de roles y publicación |
 | `src/vistas/Presencial.jsx` | Registro de lo que pasa en el aula |
 | `src/vistas/Panel.jsx` | A quién le habla cada estudiante, no cuánto escribe |
 | `src/vistas/Historial.jsx` | Legajo de convivencia, con descargo y resolución |
-| `src/vistas/Cierre.jsx` | Cierre del hilo y síntesis de cada integrante |
-| `src/data/initial.json` | Los datos de ejemplo del curso |
+| `src/vistas/Cierre.jsx` | Cierre del grupo, con las preguntas que pide cada modalidad |
+| `src/data/initial.json` | Curso, modalidades, roles y datos de ejemplo |
 
 ## Convivencia
 

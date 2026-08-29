@@ -22,6 +22,18 @@ export default function App() {
       ? datos.docente.nombre
       : (datos.estudiantes.find((e) => e.id === id) || {}).nombre || 'Sin nombre'
 
+  // Qué rol cumple alguien dentro de un grupo: null si no le tocó ninguno.
+  const rolDe = (estudianteId, salaId) => {
+    const sala = datos.subsalas.find((s) => s.id === salaId)
+    if (!sala?.roles) return null
+    const rolId = Object.keys(sala.roles).find((r) => sala.roles[r] === estudianteId)
+    return datos.roles.find((r) => r.id === rolId) || null
+  }
+
+  const modalidadDe = (sala) =>
+    datos.modalidades.find((m) => m.id === (sala?.tipo || 'debate')) ||
+    datos.modalidades[0]
+
   const ahora = () =>
     new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
 
@@ -136,19 +148,34 @@ export default function App() {
     }))
   }
 
-  function publicarGrupos(grupos) {
+  function publicarGrupos(grupos, tipo = 'debate') {
     setDatos((d) => {
+      const modalidad = d.modalidades.find((m) => m.id === tipo) || d.modalidades[0]
+
       const subsalas = grupos.map((g, i) => ({
         id: i + 1,
         nombre: g.nombre,
-        pregunta: g.pregunta || d.subsalas[i]?.pregunta || '',
+        tipo,
+        pregunta: g.consigna || '',
         integrantes: g.integrantes,
+        roles: g.roles || {},
         estado: 'abierta',
         conclusion: '',
       }))
+
+      // Cada integrante se lista con su rol al lado, para que el reparto quede
+      // asentado en el hilo y no solo en la pantalla de quien armó los grupos.
       const detalle = grupos
-        .map((g) => `${g.nombre}: ${g.integrantes.map(nombreDe).join(', ')}`)
+        .map((g) => {
+          const gente = g.integrantes.map((id) => {
+            const rolId = Object.keys(g.roles || {}).find((r) => g.roles[r] === id)
+            const rol = d.roles.find((r) => r.id === rolId)
+            return rol ? `${nombreDe(id)} (${rol.nombre})` : nombreDe(id)
+          })
+          return `${g.nombre}: ${gente.join(', ')}`
+        })
         .join(' · ')
+
       return {
         ...d,
         subsalas,
@@ -159,7 +186,7 @@ export default function App() {
             autorId: 0,
             subsalaId: 1,
             respondeA: null,
-            texto: `Grupos publicados. ${detalle}`,
+            texto: `${modalidad.unidad}s publicados ${modalidad.frase}. ${detalle}`,
             hora: ahora(),
             sistema: true,
           },
@@ -178,7 +205,7 @@ export default function App() {
     publicarGrupos,
   }
 
-  const comun = { datos, usuarioId, esDocente, nombreDe, acciones }
+  const comun = { datos, usuarioId, esDocente, nombreDe, rolDe, modalidadDe, acciones }
 
   const pestanias = esDocente
     ? [

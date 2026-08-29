@@ -5,6 +5,8 @@ export default function Cierre({
   usuarioId,
   esDocente,
   nombreDe,
+  rolDe,
+  modalidadDe,
   acciones,
   subsalaId,
   setSubsalaId,
@@ -15,6 +17,10 @@ export default function Cierre({
 
   const subsala = datos.subsalas.find((s) => s.id === subsalaId) || datos.subsalas[0]
   const cerrada = subsala.estado === 'cerrada'
+  const modalidad = modalidadDe(subsala)
+  const [preguntaA, preguntaB] = modalidad.cierre
+  const vocero = subsala.roles?.vocero
+  const miRol = rolDe(usuarioId, subsala.id)
   const sintesis = datos.sintesis.filter((s) => s.subsalaId === subsala.id)
   const yaEscribi = sintesis.some((s) => s.estudianteId === usuarioId)
 
@@ -23,12 +29,16 @@ export default function Cierre({
 
   return (
     <>
-      <h2 className="titular" style={{ fontSize: 27 }}>
-        Cierre del hilo
-      </h2>
+      <div className="d-flex align-items-baseline gap-2">
+        <h2 className="titular" style={{ fontSize: 27 }}>
+          Cierre del {modalidad.unidad.toLowerCase()}
+        </h2>
+        <span className="marbete marbete-neutro">{modalidad.nombre}</span>
+      </div>
       <p className="dato mt-2">
-        Un foro que no cierra deja la idea en el aire. Acá el hilo termina con lo
-        que cada uno se lleva y con la pregunta que le queda abierta.
+        Lo que no cierra queda en el aire. Acá el {modalidad.unidad.toLowerCase()}{' '}
+        termina con lo que cada uno se lleva.
+        {vocero && ` El vocero, ${nombreDe(vocero)}, presenta la conclusión al curso.`}
       </p>
 
       <div className="d-flex flex-wrap gap-2">
@@ -50,7 +60,7 @@ export default function Cierre({
           <textarea
             className="form-control mb-2"
             rows={2}
-            placeholder="Conclusión de la docente sobre lo que se discutió."
+            placeholder={`Conclusión de la docente sobre el ${modalidad.unidad.toLowerCase()}.`}
             value={conclusion}
             onChange={(e) => setConclusion(e.target.value)}
           />
@@ -58,19 +68,24 @@ export default function Cierre({
             className="btn btn-acento"
             onClick={() => acciones.cerrarSubsala(subsala.id, conclusion)}
           >
-            Cerrar y pedir síntesis
+            Cerrar y pedir {modalidad.aporte}
           </button>
         </div>
       )}
 
       {cerrada && !esDocente && !yaEscribi && (
         <div className="panel p-3 mt-3">
-          <div className="eyebrow mb-2">Tu síntesis</div>
+          <div className="eyebrow mb-2">Tu {modalidad.aporte}</div>
+
+          {miRol && (
+            <div className="dato mb-2">
+              Cerrás como <span className="marbete marbete-neutro">{miRol.nombre}</span>{' '}
+              — {miRol.desc}.
+            </div>
+          )}
 
           <div className="field mb-2">
-            <label htmlFor="cierre-cambio">
-              ¿Qué idea de un compañero te hizo cambiar algo?
-            </label>
+            <label htmlFor="cierre-cambio">{preguntaA}</label>
             <textarea
               id="cierre-cambio"
               className="form-control"
@@ -81,7 +96,7 @@ export default function Cierre({
           </div>
 
           <div className="field mb-2">
-            <label htmlFor="cierre-pregunta">¿Qué pregunta te queda abierta?</label>
+            <label htmlFor="cierre-pregunta">{preguntaB}</label>
             <textarea
               id="cierre-pregunta"
               className="form-control"
@@ -99,13 +114,15 @@ export default function Cierre({
               setPregunta('')
             }}
           >
-            Enviar síntesis
+            Enviar {modalidad.aporte}
           </button>
         </div>
       )}
 
       <div className="d-flex justify-content-between align-items-baseline gap-2 mt-4 mb-2">
-        <span className="eyebrow">Síntesis del grupo</span>
+        <span className="eyebrow">
+          {modalidad.aporte} del {modalidad.unidad.toLowerCase()}
+        </span>
         <span className="titular" style={{ fontSize: 12 }}>
           {completadas} de {participantes}
         </span>
@@ -121,22 +138,29 @@ export default function Cierre({
       {sintesis.length === 0 && (
         <div className="panel p-3 dato">
           {cerrada
-            ? 'Todavía no hay síntesis cargadas.'
-            : 'El hilo sigue abierto. La síntesis se pide al cerrarlo.'}
+            ? `Todavía no hay ${modalidad.aporte} cargada.`
+            : `Sigue abierto. El cierre de cada uno se pide al cerrarlo.`}
         </div>
       )}
 
       {sintesis.map((s) => (
         <div key={s.estudianteId} className="regla-fina py-3">
-          <div className="titular" style={{ fontSize: 14 }}>
-            {nombreDe(s.estudianteId)}
+          <div className="d-flex align-items-baseline gap-2">
+            <span className="titular" style={{ fontSize: 14 }}>
+              {nombreDe(s.estudianteId)}
+            </span>
+            {rolDe(s.estudianteId, subsala.id) && (
+              <span className="marbete marbete-neutro">
+                {rolDe(s.estudianteId, subsala.id).nombre}
+              </span>
+            )}
           </div>
           <div className="mt-1">
-            <span className="dato">Cambió de idea con: </span>
+            <span className="dato">{preguntaA} </span>
             {s.cambio || '—'}
           </div>
           <div className="mt-1">
-            <span className="dato">Le queda abierto: </span>
+            <span className="dato">{preguntaB} </span>
             {s.pregunta || '—'}
           </div>
         </div>
