@@ -1,89 +1,70 @@
-# Ronda · aula virtual
+# Ronda
 
-Aula virtual con el registro de convivencia integrado: lo que pasa en la sala y
-lo que pasa en el aula presencial van al mismo legajo.
+**Espacio de intercambio escolar.**
 
-React + Vite. Bootstrap aporta la grilla y las utilidades; todo lo visual sale
-del sistema de diseño.
+Ronda es un aula virtual donde la clase sigue conversando después del timbre. Lo que pasa en el aula y lo que pasa en el foro se acompañan desde un mismo lugar, con acuerdos claros y espacio para que cada estudiante sea escuchado antes de cualquier decisión.
+
+---
+
+## El problema
+
+Hoy la convivencia escolar se registra en lugares que no se hablan entre sí. Lo que ocurre en el aula queda en preceptoría, en un cuaderno o en la memoria del docente. Lo que ocurre en los espacios digitales que el curso ya usa no queda registrado en ningún lado.
+
+El resultado es que nadie tiene una mirada completa de la trayectoria de un estudiante. Y cuando hay que tomar una decisión, se toma con información parcial.
+
+## Qué propone Ronda
+
+Un mismo espacio para la conversación de la cátedra y para el registro de convivencia, con tres definiciones de diseño:
+
+**Un solo legajo.** Las observaciones que se cargan desde el aula presencial y las que surgen en el foro van al mismo historial del estudiante. No hay dos registros paralelos.
+
+**Se registra lo bueno, no solo lo malo.** La tarjeta verde reconoce actitudes que sostienen al grupo: ayudar a un compañero, sostener un acuerdo, aportar al trabajo colectivo. Hoy eso no queda escrito en ningún lado.
+
+**Derecho a ser escuchado.** Antes de que una sanción se aplique, el estudiante tiene una instancia de descargo. La decisión no es automática.
+
+## Sistema de tarjetas
+
+| Tarjeta | Para qué |
+|---|---|
+| Verde | Actitudes positivas y aportes a la convivencia del grupo |
+| Amarilla | Llamado de atención sobre un acuerdo de convivencia |
+| Roja | Situación grave. Habilita descargo del estudiante antes de resolver |
+
+Cada tarjeta registra su origen (aula presencial o espacio virtual), el motivo tomado de un catálogo acordado, quién la cargó y cuándo.
+
+## Estado del proyecto
+
+Prototipo funcional desarrollado durante la Hackathon EduTech Mendoza 2026. No es un producto terminado.
+
+### Pantallas
+
+- **Sala** — el foro de la cátedra
+- **Carga presencial** — registro de tarjetas originadas en el aula
+- **Historial** — la trayectoria del estudiante con ambos orígenes unificados
+- **Descargo** — instancia de respuesta del estudiante
+
+## Tecnología
+
+React + Vite + Bootstrap.
 
 ```bash
 npm install
 npm run dev
 ```
 
-El ejemplo cargado es Psicología del Desarrollo, 1.º año de terciario, 24
-estudiantes (`src/data/initial.json`).
+## Pendientes
 
-## Grupos: para qué y quién es quién
+- Persistencia y backend
+- Autenticación contra el padrón de estudiantes de la escuela
+- Funcionamiento offline con sincronización posterior, pensando en escuelas con conectividad intermitente
+- Panel de moderación para el docente
 
-Armar grupos no es solo repartir gente. Ronda pregunta primero **para qué** son,
-y eso cambia el vocabulario y el cierre de toda la pantalla:
+## Marco normativo
 
-| Modalidad | Unidad | Cada uno recibe | Cierra con |
-| --- | --- | --- | --- |
-| **Debate** | Grupo | una pregunta que discutir | una síntesis |
-| **Trabajo** | Grupo | una tarea | un cierre |
-| **Juego** | Equipo | una consigna | una devolución |
+Ronda no crea un régimen disciplinario propio: se apoya en los acuerdos de convivencia que cada institución ya tiene. El catálogo de faltas es configurable por escuela, y cualquier implementación real requiere el aval del equipo directivo y consentimiento informado de las familias sobre qué se registra y quién accede.
 
-Se agregan en `modalidades` dentro de `initial.json`; no hay nada cableado en el
-código.
+## Equipo
 
-Dentro de cada grupo se reparten tres **roles**, a mano o al azar:
+Desarrollado durante la Hackathon EduTech Mendoza 2026, organizada por el IES 9-023 de Maipú y el IES Tomás Alva Edison.
 
-- **Vocero** — habla por el grupo y presenta la conclusión al curso.
-- **Puente** — se asegura de que todos entren. Es el rol que sostiene la tesis de
-  Ronda: el círculo que no se cierra.
-- **Relator** — registra lo que se acordó.
-
-Nadie lleva dos roles en el mismo grupo. El reparto viaja con la publicación: el
-mensaje que la docente deja en el hilo lista a cada integrante con su rol al
-lado, y el rol después aparece junto al nombre en cada mensaje y en el cierre.
-
-## Sistema de diseño — Modernist
-
-Plano y arquitectónico, todo en Archivo, un único acento rojo sobre fondo claro,
-reglas de 2 px y **radio cero en todos lados**. Nada flota y nada se decora: la
-alineación y la fuerza de los divisores organizan la página.
-
-- `src/estilos/modernist.css` — los tokens y las clases del sistema. Es la copia
-  de trabajo: todo color, tipografía, espaciado y sombra sale de sus variables
-  (`--color-*`, `--font-*`, `--space-*`, `--radius-*`, `--shadow-*`). No escribas
-  un hex ni un px que los tokens ya tengan.
-- `src/index.css` — la capa de la aplicación: alias en castellano sobre los
-  tokens, las clases propias de Ronda (`.mensaje`, `.avatar`, `.sello`,
-  `.chip`, `.tipo-registro`…) y el puente que reviste los componentes de
-  Bootstrap con el sistema.
-- `diseno/sistema/` — el sistema tal como vino, con su `readme.md`. Si cambia el
-  sistema, se retoca ahí y se vuelve a copiar a `src/estilos/`.
-- `diseno/referencia/` — las pantallas y los lienzos de los que salió esta
-  implementación (hilo, armado de grupos, diálogo de observación, logo).
-
-Los íconos son de trazo, al modo [Lucide](https://lucide.dev), en
-`src/componentes/Iconos.jsx`.
-
-### La marca
-
-El círculo abre hacia arriba a la derecha: la ronda que deja entrar a alguien
-más. Trazo 2,4 sobre caja de 16 · apertura de 9 sobre 39 · nunca se cierra ni se
-rellena. Por debajo de 18 px va solo la marca, sin la palabra
-(`src/componentes/Marca.jsx`).
-
-## Estructura
-
-| Ruta | Qué hay |
-| --- | --- |
-| `src/App.jsx` | Estado de toda la app, las acciones y el encabezado con el cambio de rol |
-| `src/vistas/Sala.jsx` | El hilo de la cátedra y el diálogo de observación de convivencia |
-| `src/vistas/Grupos.jsx` | Modalidad, armado al azar o personalizado, reparto de roles y publicación |
-| `src/vistas/Presencial.jsx` | Registro de lo que pasa en el aula |
-| `src/vistas/Panel.jsx` | A quién le habla cada estudiante, no cuánto escribe |
-| `src/vistas/Historial.jsx` | Legajo de convivencia, con descargo y resolución |
-| `src/vistas/Cierre.jsx` | Cierre del grupo, con las preguntas que pide cada modalidad |
-| `src/data/initial.json` | Curso, modalidades, roles y datos de ejemplo |
-
-## Convivencia
-
-Tres registros, con el color del sistema: **reconocimiento** (verde),
-**atención** (amarillo) y **falta** (rojo). Dos atenciones acumuladas generan
-una falta automática. Toda falta abre un descargo del estudiante antes de que la
-docente la confirme o la deje sin efecto.
+Equipo interdisciplinario integrado por perfiles de educación física, biología, farmacia, diseño gráfico y comunicación social.

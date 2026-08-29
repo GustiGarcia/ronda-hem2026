@@ -1,21 +1,145 @@
 import { useState } from 'react'
 import initial from './data/initial.json'
+import cursosIniciales from './data/cursos.json'
 import Marca from './componentes/Marca'
+import { Usuario, Volver } from './componentes/Iconos'
+import Login from './vistas/Login'
+import DashboardDocente from './vistas/DashboardDocente'
+import DashboardEstudiante from './vistas/DashboardEstudiante'
+import Perfil from './componentes/Perfil'
+import Alumnos from './vistas/Alumnos'
 import Sala from './vistas/Sala'
-import Presencial from './vistas/Presencial'
-import Panel from './vistas/Panel'
-import Historial from './vistas/Historial'
-import Cierre from './vistas/Cierre'
 import Grupos from './vistas/Grupos'
+import Informe from './vistas/Informe'
+
+const SALA_GENERAL_ID = 0
 
 export default function App() {
-  const [datos, setDatos] = useState(initial)
-  const [usuarioId, setUsuarioId] = useState(0)
-  const [subsalaId, setSubsalaId] = useState(1)
-  const [vista, setVista] = useState('sala')
-  const [verAlumno, setVerAlumno] = useState(1)
+  const [pantalla, setPantalla] = useState('login')
+  const [rol, setRol] = useState(null)
+  const [cursoActivo, setCursoActivo] = useState(null)
+  const [cursos, setCursos] = useState(cursosIniciales)
 
-  const esDocente = usuarioId === 0
+  function elegirRol(nuevoRol) {
+    setRol(nuevoRol)
+    setPantalla(nuevoRol === 'docente' ? 'dashboardDocente' : 'dashboardEstudiante')
+  }
+
+  function entrarCurso(curso) {
+    setCursoActivo(curso)
+    setPantalla('curso')
+  }
+
+  function volverADashboard() {
+    setCursoActivo(null)
+    setPantalla(rol === 'docente' ? 'dashboardDocente' : 'dashboardEstudiante')
+  }
+
+  function salir() {
+    setRol(null)
+    setCursoActivo(null)
+    setPantalla('login')
+  }
+
+  function crearCurso({ nombre, curso }) {
+    const id = cursos.reduce((max, c) => (c.id > max ? c.id : max), 0) + 1
+    setCursos((cs) => [...cs, { id, nombre, curso, alumnos: 0, activo: false }])
+  }
+
+  if (pantalla === 'login') {
+    return (
+      <div className="container px-3" style={{ maxWidth: 880 }}>
+        <Login onElegirRol={elegirRol} />
+      </div>
+    )
+  }
+
+  if (pantalla === 'dashboardDocente') {
+    return (
+      <div className="container px-3" style={{ maxWidth: 880 }}>
+        <DashboardDocenteConPerfil
+          cursos={cursos}
+          onEntrarCurso={entrarCurso}
+          onCrearCurso={crearCurso}
+          onSalir={salir}
+        />
+      </div>
+    )
+  }
+
+  if (pantalla === 'dashboardEstudiante') {
+    // Prototipo: un estudiante ve como propios los cursos marcados como activos.
+    const misCursos = cursos.filter((c) => c.activo)
+    return (
+      <div className="container px-3" style={{ maxWidth: 880 }}>
+        <DashboardEstudianteConPerfil cursos={misCursos} onEntrarCurso={entrarCurso} onSalir={salir} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="container px-3" style={{ maxWidth: 880 }}>
+      <CursoApp rol={rol} cursoMeta={cursoActivo} onVolver={volverADashboard} onSalir={salir} />
+    </div>
+  )
+}
+
+function DashboardDocenteConPerfil({ cursos, onEntrarCurso, onCrearCurso, onSalir }) {
+  const [verPerfil, setVerPerfil] = useState(false)
+  return (
+    <>
+      <DashboardDocente
+        cursos={cursos}
+        nombreDocente={initial.docente.nombre}
+        onEntrarCurso={onEntrarCurso}
+        onCrearCurso={onCrearCurso}
+        onVerPerfil={() => setVerPerfil(true)}
+      />
+      {verPerfil && (
+        <Perfil
+          rol="docente"
+          datos={initial}
+          usuarioId={0}
+          nombreDe={() => initial.docente.nombre}
+          onCerrar={() => setVerPerfil(false)}
+          onSalir={onSalir}
+        />
+      )}
+    </>
+  )
+}
+
+function DashboardEstudianteConPerfil({ cursos, onEntrarCurso, onSalir }) {
+  const [verPerfil, setVerPerfil] = useState(false)
+  const alumno = initial.estudiantes[0]
+  return (
+    <>
+      <DashboardEstudiante
+        cursos={cursos}
+        nombreAlumno={alumno.nombre}
+        onEntrarCurso={onEntrarCurso}
+        onVerPerfil={() => setVerPerfil(true)}
+      />
+      {verPerfil && (
+        <Perfil
+          rol="estudiante"
+          datos={initial}
+          usuarioId={alumno.id}
+          nombreDe={() => alumno.nombre}
+          onCerrar={() => setVerPerfil(false)}
+          onSalir={onSalir}
+        />
+      )}
+    </>
+  )
+}
+
+function CursoApp({ rol, cursoMeta, onVolver, onSalir }) {
+  const [datos, setDatos] = useState(initial)
+  const esDocente = rol === 'docente'
+  const [usuarioId] = useState(esDocente ? 0 : initial.estudiantes[0].id)
+  const [vista, setVista] = useState('sala')
+  const [verPerfil, setVerPerfil] = useState(false)
 
   const nombreDe = (id) =>
     id === 0
@@ -31,7 +155,7 @@ export default function App() {
   }
 
   const modalidadDe = (sala) =>
-    datos.modalidades.find((m) => m.id === (sala?.tipo || 'debate')) ||
+    datos.modalidades.find((m) => m.id === (sala?.tipo || 'general')) ||
     datos.modalidades[0]
 
   const ahora = () =>
@@ -40,7 +164,7 @@ export default function App() {
   const nuevoId = (lista) =>
     lista.reduce((max, item) => (item.id > max ? item.id : max), 0) + 1
 
-  function enviarMensaje(texto, respondeA, autorId = usuarioId) {
+  function enviarMensaje(texto, respondeA, subsalaId = SALA_GENERAL_ID, autorId = usuarioId) {
     if (!texto.trim()) return
     setDatos((d) => ({
       ...d,
@@ -56,6 +180,10 @@ export default function App() {
         },
       ],
     }))
+  }
+
+  function actualizarConsigna(titulo, detalle) {
+    setDatos((d) => ({ ...d, consigna: { titulo, detalle } }))
   }
 
   function darTarjeta({ estudianteId, tipo, motivo, nota, origen, mensajeId = null, notifica = [] }) {
@@ -108,25 +236,6 @@ export default function App() {
     })
   }
 
-  function presentarDescargo(tarjetaId, texto) {
-    if (!texto.trim()) return
-    setDatos((d) => ({
-      ...d,
-      tarjetas: d.tarjetas.map((t) =>
-        t.id === tarjetaId ? { ...t, descargo: texto.trim(), estado: 'en_revision' } : t
-      ),
-    }))
-  }
-
-  function resolverTarjeta(tarjetaId, decision, texto) {
-    setDatos((d) => ({
-      ...d,
-      tarjetas: d.tarjetas.map((t) =>
-        t.id === tarjetaId ? { ...t, estado: decision, resolucion: texto || '' } : t
-      ),
-    }))
-  }
-
   function cerrarSubsala(id, conclusion) {
     setDatos((d) => ({
       ...d,
@@ -151,8 +260,9 @@ export default function App() {
   function publicarGrupos(grupos, tipo = 'debate') {
     setDatos((d) => {
       const modalidad = d.modalidades.find((m) => m.id === tipo) || d.modalidades[0]
+      const general = d.subsalas.find((s) => s.id === SALA_GENERAL_ID)
 
-      const subsalas = grupos.map((g, i) => ({
+      const nuevos = grupos.map((g, i) => ({
         id: i + 1,
         nombre: g.nombre,
         tipo,
@@ -162,6 +272,8 @@ export default function App() {
         estado: 'abierta',
         conclusion: '',
       }))
+
+      const subsalas = general ? [general, ...nuevos] : nuevos
 
       // Cada integrante se lista con su rol al lado, para que el reparto quede
       // asentado en el hilo y no solo en la pantalla de quien armó los grupos.
@@ -184,7 +296,7 @@ export default function App() {
           {
             id: nuevoId(d.mensajes),
             autorId: 0,
-            subsalaId: 1,
+            subsalaId: SALA_GENERAL_ID,
             respondeA: null,
             texto: `${modalidad.unidad}s publicados ${modalidad.frase}. ${detalle}`,
             hora: ahora(),
@@ -197,9 +309,8 @@ export default function App() {
 
   const acciones = {
     enviarMensaje,
+    actualizarConsigna,
     darTarjeta,
-    presentarDescargo,
-    resolverTarjeta,
     cerrarSubsala,
     guardarSintesis,
     publicarGrupos,
@@ -211,85 +322,44 @@ export default function App() {
     ? [
         ['sala', 'Sala'],
         ['grupos', 'Grupos'],
-        ['presencial', 'Aula'],
-        ['panel', 'Interacción'],
-        ['historial', 'Legajo'],
-        ['cierre', 'Cierre'],
+        ['alumnos', 'Alumnos'],
+        ['informe', 'Informe'],
       ]
     : [
         ['sala', 'Sala'],
-        ['historial', 'Mi legajo'],
-        ['cierre', 'Cierre'],
+        ['grupos', 'Grupos'],
       ]
 
   const vistaActiva = pestanias.some(([k]) => k === vista) ? vista : 'sala'
 
   return (
-    <div className="container px-3" style={{ maxWidth: 880 }}>
+    <>
       <header style={{ borderBottom: '2px solid var(--tinta)', paddingTop: 14 }}>
         <div className="d-flex align-items-center justify-content-between gap-2">
+          <button className="accion d-flex align-items-center gap-2" onClick={onVolver}>
+            <Volver tamanio={14} />
+            Mis cursos
+          </button>
           <Marca tamanio={19} />
-          <span className="eyebrow">{datos.escuela}</span>
+          <button
+            className="accion d-flex align-items-center gap-2"
+            onClick={() => setVerPerfil(true)}
+          >
+            <Usuario tamanio={16} />
+          </button>
         </div>
 
         <div className="mt-3">
           <h1 className="titular" style={{ fontSize: 32 }}>
-            {datos.catedra}
+            {cursoMeta?.nombre || datos.catedra}
           </h1>
           <div className="dato mt-1">
-            {datos.curso} · Prof. {datos.docente.nombre} ·{' '}
+            {cursoMeta?.curso || datos.curso} · Prof. {datos.docente.nombre} ·{' '}
             {datos.estudiantes.length} integrantes
           </div>
         </div>
 
-        <div className="d-flex align-items-center flex-wrap gap-3 py-3">
-          <div className="seg">
-            <label className="seg-opt" style={{ minHeight: 36 }}>
-              <input
-                type="radio"
-                name="rol"
-                checked={esDocente}
-                onChange={() => setUsuarioId(0)}
-              />
-              Docente
-            </label>
-            <label className="seg-opt" style={{ minHeight: 36 }}>
-              <input
-                type="radio"
-                name="rol"
-                checked={!esDocente}
-                onChange={() => setUsuarioId(verAlumno)}
-              />
-              Estudiante
-            </label>
-          </div>
-
-          {esDocente ? (
-            <span className="dato">Ves las herramientas de convivencia</span>
-          ) : (
-            <label className="d-flex align-items-center gap-2 dato mb-0">
-              Como
-              <select
-                className="form-select form-select-sm w-auto"
-                value={usuarioId}
-                onChange={(e) => {
-                  const id = Number(e.target.value)
-                  setUsuarioId(id)
-                  setVerAlumno(id)
-                }}
-              >
-                {datos.estudiantes.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.nombre}
-                  </option>
-                ))}
-              </select>
-              {datos.curso}
-            </label>
-          )}
-        </div>
-
-        <nav className="d-flex flex-wrap">
+        <nav className="d-flex flex-wrap pt-3">
           {pestanias.map(([clave, texto]) => (
             <button
               key={clave}
@@ -302,26 +372,23 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="py-3 pb-5">
-        {vistaActiva === 'sala' && (
-          <Sala {...comun} subsalaId={subsalaId} setSubsalaId={setSubsalaId} />
-        )}
+      <main className="py-3" style={{ paddingBottom: vistaActiva === 'sala' ? 110 : 48 }}>
+        {vistaActiva === 'sala' && <Sala {...comun} />}
         {vistaActiva === 'grupos' && <Grupos {...comun} />}
-        {vistaActiva === 'presencial' && <Presencial {...comun} />}
-        {vistaActiva === 'panel' && (
-          <Panel {...comun} verAlumno={setVerAlumno} irA={setVista} />
-        )}
-        {vistaActiva === 'historial' && (
-          <Historial
-            {...comun}
-            alumnoId={esDocente ? verAlumno : usuarioId}
-            setAlumnoId={setVerAlumno}
-          />
-        )}
-        {vistaActiva === 'cierre' && (
-          <Cierre {...comun} subsalaId={subsalaId} setSubsalaId={setSubsalaId} />
-        )}
+        {vistaActiva === 'alumnos' && <Alumnos datos={datos} setDatos={setDatos} />}
+        {vistaActiva === 'informe' && <Informe datos={datos} />}
       </main>
-    </div>
+
+      {verPerfil && (
+        <Perfil
+          rol={rol}
+          datos={datos}
+          usuarioId={usuarioId}
+          nombreDe={nombreDe}
+          onCerrar={() => setVerPerfil(false)}
+          onSalir={onSalir}
+        />
+      )}
+    </>
   )
 }

@@ -308,6 +308,23 @@ body {
 }
 .barra-inferior .form-control { background: var(--papel); }
 
+/* Compositor de la Sala: fijo al pie de la ventana para no tener que bajar
+   hasta el final del hilo cada vez que se quiere escribir. */
+.compositor-fijo {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  border-top: 2px solid var(--tinta);
+  background: var(--superficie);
+  padding: 10px 1rem 14px;
+}
+.compositor-fijo-inner { width: 100%; max-width: 880px; }
+.compositor-fijo .form-control { background: var(--papel); }
+
 /* ── diálogo ───────────────────────────────────────────────────────────── */
 
 .fondo-modal {
@@ -329,6 +346,7 @@ body {
 @media (min-width: 640px) {
   .fondo-modal { justify-content: center; align-items: center; padding: 1rem; }
   .caja-modal { border: 2px solid var(--tinta); width: 100%; max-width: 560px; }
+  .caja-modal-ancha { max-width: 760px; }
 }
 
 /* ── puente con Bootstrap ──────────────────────────────────────────────────

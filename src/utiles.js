@@ -16,3 +16,16 @@ const MESES = [
 export function fechaLarga(fecha = new Date()) {
   return `${DIAS[fecha.getDay()]} ${fecha.getDate()} de ${MESES[fecha.getMonth()]}`
 }
+
+// Sube por la cadena de "respondeA" hasta el mensaje que abrió el hilo, para
+// que toda respuesta (sin importar a cuál en particular contestó) se agrupe
+// bajo un mismo hilo en vez de encadenar niveles.
+export function raizDe(mensajes, mensaje) {
+  let actual = mensaje
+  while (actual?.respondeA) {
+    const padre = mensajes.find((m) => m.id === actual.respondeA)
+    if (!padre) break
+    actual = padre
+  }
+  return actual
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "nombre": "Psicología del Desarrollo",
+    "curso": "1.º año",
+    "alumnos": 24,
+    "activo": true
+  },
+  {
+    "id": 2,
+    "nombre": "Filosofía",
+    "curso": "3.º año",
+    "alumnos": 20,
+    "activo": false
+  },
+  {
+    "id": 3,
+    "nombre": "Historia Argentina",
+    "curso": "2.º año",
+    "alumnos": 18,
+    "activo": false
+  }
+]

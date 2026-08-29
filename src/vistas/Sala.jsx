@@ -1,30 +1,37 @@
 import { useState } from 'react'
-import { iniciales, fechaLarga } from '../utiles'
-import { Bandera, Mas } from '../componentes/Iconos'
+import { iniciales, fechaLarga, raizDe } from '../utiles'
+import { Bandera, Mas, Cruz } from '../componentes/Iconos'
+import CierreModal from '../componentes/CierreModal'
 
-export default function Sala({
-  datos,
-  usuarioId,
-  esDocente,
-  nombreDe,
-  rolDe,
-  modalidadDe,
-  acciones,
-  subsalaId,
-  setSubsalaId,
-}) {
+const SALA_GENERAL_ID = 0
+
+export default function Sala(props) {
+  const { datos, usuarioId, esDocente, nombreDe, rolDe, modalidadDe, acciones } = props
   const [texto, setTexto] = useState('')
   const [respondeA, setRespondeA] = useState(null)
   const [modal, setModal] = useState(null)
+  const [editarTarea, setEditarTarea] = useState(false)
+  const [verCierre, setVerCierre] = useState(false)
 
-  const subsala = datos.subsalas.find((s) => s.id === subsalaId) || datos.subsalas[0]
+  const subsala =
+    datos.subsalas.find((s) => s.id === SALA_GENERAL_ID) || datos.subsalas[0]
   const mensajes = datos.mensajes.filter((m) => m.subsalaId === subsala.id)
   const cerrada = subsala.estado === 'cerrada'
-  const modalidad = modalidadDe(subsala)
 
-  const misSalas = esDocente
-    ? datos.subsalas
-    : datos.subsalas.filter((s) => s.integrantes.includes(usuarioId))
+  // Cada mensaje sin padre abre un hilo; toda respuesta, sin importar a cuál
+  // mensaje del hilo contestó puntualmente, queda agrupada bajo ese hilo.
+  const raizId = (m) => raizDe(datos.mensajes, m).id
+  const ordenRaices = []
+  mensajes.forEach((m) => {
+    const rid = raizId(m)
+    if (!ordenRaices.includes(rid)) ordenRaices.push(rid)
+  })
+  const hilos = ordenRaices
+    .map((rid) => ({
+      raiz: mensajes.find((m) => m.id === rid),
+      respuestas: mensajes.filter((m) => m.id !== rid && raizId(m) === rid),
+    }))
+    .filter((h) => h.raiz)
 
   function enviar() {
     acciones.enviarMensaje(texto, respondeA)
@@ -43,131 +50,70 @@ export default function Sala({
           </div>
           <div className="dato mt-1">{datos.consigna.detalle}</div>
         </div>
+        {esDocente && (
+          <button className="accion" onClick={() => setEditarTarea(true)}>
+            Editar
+          </button>
+        )}
       </div>
 
       <div className="d-flex flex-wrap align-items-center gap-2 pt-3">
-        {misSalas.map((s) => (
-          <button
-            key={s.id}
-            className={`chip ${s.id === subsala.id ? 'activo' : ''}`}
-            onClick={() => setSubsalaId(s.id)}
-          >
-            {s.nombre} · {s.integrantes.length}
-            {s.estado === 'cerrada' && ' ✓'}
+        {cerrada ? (
+          <span className="sello verde">sala cerrada con síntesis</span>
+        ) : (
+          esDocente && (
+            <button className="accion accion-acento" onClick={() => setVerCierre(true)}>
+              Cerrar sala
+            </button>
+          )
+        )}
+        {cerrada && (
+          <button className="accion" onClick={() => setVerCierre(true)}>
+            Ver cierre
           </button>
-        ))}
-        {cerrada && <span className="sello verde">cerrada con síntesis</span>}
+        )}
       </div>
-
-      <div className="d-flex align-items-baseline gap-2 mt-3">
-        <span className="marbete marbete-neutro">{modalidad.nombre}</span>
-        {subsala.pregunta && <span className="dato">{subsala.pregunta}</span>}
-      </div>
-
-      {datos.roles.some((r) => subsala.roles?.[r.id]) && (
-        <div className="d-flex flex-wrap gap-3 mt-2">
-          {datos.roles.map((r) => {
-            const quien = subsala.roles?.[r.id]
-            if (!quien) return null
-            return (
-              <span key={r.id} className="dato" style={{ fontSize: 11.5 }}>
-                <span className="eyebrow">{r.nombre}</span> {nombreDe(quien)}
-              </span>
-            )
-          })}
-        </div>
-      )}
 
       <div className="separador-dia">
         <span className="eyebrow">{fechaLarga()}</span>
         <span className="linea"></span>
       </div>
 
-      {mensajes.map((m) => {
-        const citado = datos.mensajes.find((x) => x.id === m.respondeA)
-        const autor = nombreDe(m.autorId)
-        const esDelDocente = m.autorId === 0
-        const rol = esDelDocente ? null : rolDe(m.autorId, subsala.id)
-
-        // El estudiante ve el sello solo sobre su propio mensaje.
-        const visibles = datos.tarjetas.filter(
-          (t) => t.mensajeId === m.id && (esDocente || m.autorId === usuarioId)
-        )
-
-        return (
-          <div key={m.id} className="mensaje">
-            <span className={`avatar ${esDelDocente ? 'docente' : ''}`}>
-              {iniciales(autor)}
-            </span>
-
-            <div className="flex-fill" style={{ minWidth: 0 }}>
-              <div className="d-flex align-items-center gap-2">
-                <span
-                  className="titular"
-                  style={{ fontSize: 13.5, lineHeight: 1.2 }}
-                >
-                  {autor}
-                </span>
-                {esDelDocente && <span className="marbete">Docente</span>}
-                {rol && (
-                  <span className="marbete marbete-neutro" title={rol.desc}>
-                    {rol.nombre}
-                  </span>
-                )}
-                <span className="dato ms-auto" style={{ fontSize: 11 }}>
-                  {m.hora}
-                </span>
-
-                {esDocente && !esDelDocente && !cerrada && (
-                  <button
-                    className="boton-observar"
-                    title="Registrar observación de convivencia"
-                    onClick={() => setModal(m)}
-                  >
-                    <span>
-                      <Bandera tamanio={14} />
-                    </span>
-                  </button>
-                )}
-              </div>
-
-              {citado && (
-                <div className="cita">
-                  <span className="fw-semibold">{nombreDe(citado.autorId)}</span> ·{' '}
-                  {citado.texto.slice(0, 60)}…
-                </div>
-              )}
-
-              <div
-                className="cuerpo-mensaje"
-                style={m.sistema ? { fontStyle: 'italic', color: 'var(--gris)' } : undefined}
-              >
-                {m.texto}
-              </div>
-
-              {visibles.map((t) => (
-                <div key={t.id} className={`chip-observacion ${t.tipo}`}>
-                  <span
-                    className="eyebrow"
-                    style={{ fontWeight: 600, color: 'var(--tinta)' }}
-                  >
-                    {t.motivo}
-                  </span>
-                  <span className="dato" style={{ fontSize: 11 }}>
-                    {t.origen === 'sistema' ? 'automática' : 'registrada por la docente'}
-                  </span>
-                </div>
+      {hilos.map(({ raiz, respuestas }) => (
+        <div key={raiz.id}>
+          <Mensaje
+            m={raiz}
+            datos={datos}
+            usuarioId={usuarioId}
+            esDocente={esDocente}
+            nombreDe={nombreDe}
+            rolDe={rolDe}
+            subsala={subsala}
+            cerrada={cerrada}
+            onObservar={setModal}
+            onResponder={() => setRespondeA(raiz.id)}
+          />
+          {respuestas.length > 0 && (
+            <div style={{ marginLeft: 40, borderLeft: '2px solid var(--borde)', paddingLeft: 14 }}>
+              {respuestas.map((m) => (
+                <Mensaje
+                  key={m.id}
+                  m={m}
+                  datos={datos}
+                  usuarioId={usuarioId}
+                  esDocente={esDocente}
+                  nombreDe={nombreDe}
+                  rolDe={rolDe}
+                  subsala={subsala}
+                  cerrada={cerrada}
+                  onObservar={setModal}
+                  onResponder={() => setRespondeA(raiz.id)}
+                />
               ))}
-
-              {!cerrada && (
-                <button className="accion mt-2" onClick={() => setRespondeA(m.id)}>
-                  Responder
-                </button>
-              )}
             </div>
-          </div>
-        )
-      })}
+          )}
+        </div>
+      ))}
 
       {cerrada && subsala.conclusion && (
         <div className="panel p-3 mt-3">
@@ -177,47 +123,49 @@ export default function Sala({
       )}
 
       {!cerrada && (
-        <div className="barra-inferior mt-3">
-          {respondeA && (
-            <div className="cita mb-2 mt-0">
-              Respondiendo a{' '}
-              {nombreDe(datos.mensajes.find((m) => m.id === respondeA).autorId)}
-              <button className="accion ms-2" onClick={() => setRespondeA(null)}>
-                cancelar
+        <div className="compositor-fijo">
+          <div className="compositor-fijo-inner">
+            {respondeA && (
+              <div className="cita mb-2 mt-0">
+                Respondiendo a{' '}
+                {nombreDe(datos.mensajes.find((m) => m.id === respondeA).autorId)}
+                <button className="accion ms-2" onClick={() => setRespondeA(null)}>
+                  cancelar
+                </button>
+              </div>
+            )}
+
+            <div className="d-flex align-items-end gap-2">
+              <button
+                className="btn btn-outline-secondary d-grid"
+                style={{ width: 44, height: 44, padding: 0, placeItems: 'center' }}
+                title="Adjuntar"
+                type="button"
+              >
+                <Mas tamanio={17} />
+              </button>
+              <input
+                className="form-control"
+                style={{ minHeight: 44 }}
+                placeholder={esDocente ? 'Escribir al curso…' : 'Escribir en el hilo…'}
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && enviar()}
+              />
+              <button
+                className="btn btn-acento px-4"
+                style={{ height: 44 }}
+                onClick={enviar}
+              >
+                Enviar
               </button>
             </div>
-          )}
 
-          <div className="d-flex align-items-end gap-2">
-            <button
-              className="btn btn-outline-secondary d-grid"
-              style={{ width: 44, height: 44, padding: 0, placeItems: 'center' }}
-              title="Adjuntar"
-              type="button"
-            >
-              <Mas tamanio={17} />
-            </button>
-            <input
-              className="form-control"
-              style={{ minHeight: 44 }}
-              placeholder={esDocente ? 'Escribir al curso…' : 'Escribir en el hilo…'}
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && enviar()}
-            />
-            <button
-              className="btn btn-acento px-4"
-              style={{ height: 44 }}
-              onClick={enviar}
-            >
-              Enviar
-            </button>
-          </div>
-
-          <div className="dato mt-2" style={{ fontSize: 10.5 }}>
-            {esDocente
-              ? `Tu mensaje llega a las ${datos.estudiantes.length} familias del curso.`
-              : 'Lo que escribís lo ve todo el curso y la docente.'}
+            <div className="dato mt-2" style={{ fontSize: 10.5 }}>
+              {esDocente
+                ? `Tu mensaje llega a las ${datos.estudiantes.length} familias del curso.`
+                : 'Lo que escribís lo ve todo el curso y la docente.'}
+            </div>
           </div>
         </div>
       )}
@@ -231,7 +179,159 @@ export default function Sala({
           registrar={acciones.darTarjeta}
         />
       )}
+
+      {editarTarea && (
+        <DialogoTarea
+          datos={datos}
+          cerrar={() => setEditarTarea(false)}
+          guardar={acciones.actualizarConsigna}
+        />
+      )}
+
+      {verCierre && (
+        <CierreModal
+          datos={datos}
+          usuarioId={usuarioId}
+          esDocente={esDocente}
+          nombreDe={nombreDe}
+          rolDe={rolDe}
+          modalidadDe={modalidadDe}
+          acciones={acciones}
+          subsalaId={SALA_GENERAL_ID}
+          onCerrar={() => setVerCierre(false)}
+        />
+      )}
     </>
+  )
+}
+
+function Mensaje({ m, datos, usuarioId, esDocente, nombreDe, rolDe, subsala, cerrada, onObservar, onResponder }) {
+  const citado = datos.mensajes.find((x) => x.id === m.respondeA)
+  const autor = nombreDe(m.autorId)
+  const esDelDocente = m.autorId === 0
+  const rol = esDelDocente ? null : rolDe(m.autorId, subsala.id)
+
+  // El estudiante ve el sello solo sobre su propio mensaje.
+  const visibles = datos.tarjetas.filter(
+    (t) => t.mensajeId === m.id && (esDocente || m.autorId === usuarioId)
+  )
+
+  return (
+    <div className="mensaje">
+      <span className={`avatar ${esDelDocente ? 'docente' : ''}`}>
+        {iniciales(autor)}
+      </span>
+
+      <div className="flex-fill" style={{ minWidth: 0 }}>
+        <div className="d-flex align-items-center gap-2">
+          <span className="titular" style={{ fontSize: 13.5, lineHeight: 1.2 }}>
+            {autor}
+          </span>
+          {esDelDocente && <span className="marbete">Docente</span>}
+          {rol && (
+            <span className="marbete marbete-neutro" title={rol.desc}>
+              {rol.nombre}
+            </span>
+          )}
+          <span className="dato ms-auto" style={{ fontSize: 11 }}>
+            {m.hora}
+          </span>
+
+          {esDocente && !esDelDocente && !cerrada && (
+            <button
+              className="boton-observar"
+              title="Registrar observación de convivencia"
+              onClick={() => onObservar(m)}
+            >
+              <span>
+                <Bandera tamanio={14} />
+              </span>
+            </button>
+          )}
+        </div>
+
+        {citado && (
+          <div className="cita">
+            <span className="fw-semibold">{nombreDe(citado.autorId)}</span> ·{' '}
+            {citado.texto.slice(0, 60)}…
+          </div>
+        )}
+
+        <div
+          className="cuerpo-mensaje"
+          style={m.sistema ? { fontStyle: 'italic', color: 'var(--gris)' } : undefined}
+        >
+          {m.texto}
+        </div>
+
+        {visibles.map((t) => (
+          <div key={t.id} className={`chip-observacion ${t.tipo}`}>
+            <span className="eyebrow" style={{ fontWeight: 600, color: 'var(--tinta)' }}>
+              {t.motivo}
+            </span>
+            <span className="dato" style={{ fontSize: 11 }}>
+              {t.origen === 'sistema' ? 'automática' : 'registrada por la docente'}
+            </span>
+          </div>
+        ))}
+
+        {!cerrada && (
+          <button className="accion mt-2" onClick={onResponder}>
+            Responder
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function DialogoTarea({ datos, cerrar, guardar }) {
+  const [titulo, setTitulo] = useState(datos.consigna.titulo)
+  const [detalle, setDetalle] = useState(datos.consigna.detalle)
+
+  return (
+    <div className="fondo-modal" onClick={cerrar}>
+      <div className="caja-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="d-flex align-items-baseline justify-content-between gap-2">
+          <span className="eyebrow">Editar la tarea de la sala</span>
+          <button className="accion" onClick={cerrar} aria-label="Cerrar">
+            <Cruz tamanio={14} />
+          </button>
+        </div>
+
+        <div className="field mt-3">
+          <label htmlFor="tarea-titulo">Título</label>
+          <input
+            id="tarea-titulo"
+            className="form-control"
+            maxLength={90}
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+          />
+        </div>
+
+        <div className="field mt-2">
+          <label htmlFor="tarea-detalle">Detalle</label>
+          <input
+            id="tarea-detalle"
+            className="form-control"
+            maxLength={140}
+            value={detalle}
+            onChange={(e) => setDetalle(e.target.value)}
+          />
+        </div>
+
+        <button
+          className="btn btn-acento mt-3"
+          onClick={() => {
+            guardar(titulo, detalle)
+            cerrar()
+          }}
+        >
+          Guardar
+        </button>
+      </div>
+    </div>
   )
 }
 
